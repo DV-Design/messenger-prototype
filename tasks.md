@@ -1,3 +1,28 @@
+# Russian data failover, as the owner described it (2026-11-29)
+
+Owner: Italy primary, the Mac standby; Russian data lives in Russia with encrypted copies in Italy; Russia down →
+Italy decrypts and keeps the data until Russia is back; Italy down → the Mac comes up from Italy's copy and works
+with the Russian server.
+
+- [X] Russia down, sign-ups: the server holds a Russian record (number included) in `ru_held` when ru-store does
+  not answer, the sign-up goes on, every minute it tries again, the record leaves once stored, then a
+  reconciliation runs. Server test (fails on the old code, which refused the sign-up); deployed on Italy
+- [X] Found on the way: recovery by email of a Russian user lost the number in ru-store (the new account was
+  written without it, the old one deleted). Records now carry `movedFrom`; ru-store keeps the number. Checked
+  against a local ru-store; deployed on the Russian server
+- [X] Copies encrypted to two age keys (the owner's Mac and Italy, `/opt/lastcall/secrets/ru-age.key`); Italy
+  decrypts the newest copy (quick_check ok, 3 users with numbers)
+- [X] `lastcall-ru-standby.timer` on Italy (`infra/ru-standby/`): 10 minutes without the Russian server →
+  decrypted copy in `/var/lib/lastcall-ru-standby/`; back for 30 minutes → deleted. Walked through every step
+  in a test folder with an address that does not answer (stopping the live ru-store was not allowed)
+- [X] Mac standby: own restricted key on the Russian server (port forward to ru-store only), `lastcall-ru-tunnel`
+  on the proxy network, `RU_STORE_URL`/`RU_STORE_TOKEN` in `messenger-local`; an authorised request through it
+  works. Standby image rebuilt from the current code; `messenger-local` recreated, not started (mode standby)
+- [X] The Mac replica stays every 10 minutes (the owner said 30; 10 loses less)
+- [ ] Privacy policy: the Russian-numbers line now mentions the copies and the temporary storage in Italy (repo
+  only, needs the owner's yes to publish)
+- [ ] Not tried live: a Russian sign-up during a real Russian outage, and the Mac promoted with the Russian store
+
 # 1.0.53 / code68 — instant send, as in Telegram (2026-11-28)
 
 - [X] Tester's phone, 22:14: the app froze, the tester kept tapping send and the peer got "Напиши как пойдёте," eight

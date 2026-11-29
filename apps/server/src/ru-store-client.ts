@@ -8,6 +8,8 @@ export interface RuUserRecord {
   /** E.164, only for Russian numbers; the Italian database never holds it. */
   phone?: string; phoneHash?: string; emailHash?: string; pushToken?: string;
   lastSeen: number; watching?: string[];
+  /** The account this one replaces (recovery onto a new device key): the store keeps its number. */
+  movedFrom?: string;
 }
 export interface RuStore {
   putUser(record: RuUserRecord): Promise<void>;

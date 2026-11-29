@@ -47,8 +47,11 @@ services:
       SMTP_FROM: ${SMTP_FROM:-}
       EMAIL_HASH_SECRET: ${EMAIL_HASH_SECRET:-}
       # Sign-up through Telegram (docs/TELEGRAM-SIGNUP.md). The same hash key and system account key as
-      # Italy, so numbers in a replica still match. No RU_STORE here: during a failover Russian numbers
-      # cannot sign up (their data must go to Russia first).
+      # Italy, so numbers in a replica still match.
+      # The Russian store through lastcall-ru-tunnel (infra/failover): while promoted, Russian users are
+      # written to Russia first, as on Italy; records held in Italy's replica are handed over too.
+      RU_STORE_URL: ${RU_STORE_URL:-http://lastcall-ru-tunnel:8790}
+      RU_STORE_TOKEN: ${RU_STORE_TOKEN:-}
       PHONE_HASH_SECRET: ${PHONE_HASH_SECRET:-}
       SYSTEM_ACCOUNT_KEY: ${SYSTEM_ACCOUNT_KEY:-}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}

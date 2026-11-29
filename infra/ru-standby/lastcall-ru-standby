@@ -1,0 +1,35 @@
+#!/bin/sh
+# Italy's standby for the Russian store (/usr/local/sbin/lastcall-ru-standby, every 5 minutes).
+# Russian server unreachable for 10 minutes: the newest encrypted copy is decrypted with Italy's key
+# into /var/lib/lastcall-ru-standby/ru.sqlite and kept there. Russian server answering again for
+# 30 minutes (new records held by the LastCall server have been handed over by then): the copy is
+# deleted. New sign-ups made meanwhile are held by the LastCall server itself (ru_held).
+set -eu
+umask 077
+# RU_STANDBY_STATE and RU_STORE_HEALTH exist for checking the script without touching the Russian server.
+STATE=${RU_STANDBY_STATE:-/var/lib/lastcall-ru-standby}
+COPY=$STATE/ru.sqlite
+DOWN=$STATE/down-since
+UP=$STATE/up-since
+install -d -m 0700 "$STATE"
+now=$(date +%s)
+if curl -sf -m 10 "${RU_STORE_HEALTH:-http://127.0.0.1:8790/health}" >/dev/null; then
+  rm -f "$DOWN"
+  [ -e "$COPY" ] || { rm -f "$UP"; exit 0; }
+  [ -e "$UP" ] || echo "$now" > "$UP"
+  if [ $((now - $(cat "$UP"))) -ge 1800 ]; then
+    shred -u "$COPY" 2>/dev/null || rm -f "$COPY"
+    rm -f "$UP"
+    echo "Russian server back for 30 minutes: decrypted copy deleted"
+  fi
+  exit 0
+fi
+rm -f "$UP"
+[ -e "$DOWN" ] || { echo "$now" > "$DOWN"; echo "Russian server unreachable"; }
+[ $((now - $(cat "$DOWN"))) -ge 600 ] || exit 0
+[ -e "$COPY" ] && exit 0
+latest=$(ls -1 /var/lib/lastcall-backup/ru/ru-*.sqlite.age 2>/dev/null | tail -n 1)
+[ -n "$latest" ] || { echo "no encrypted copy to decrypt"; exit 1; }
+docker run --rm --network none -v /opt/lastcall/secrets/ru-age.key:/key:ro -v "$latest":/in.age:ro -v "$STATE":/out lastcall-age:1 \
+  sh -c 'umask 077; age -d -i /key -o /out/ru.sqlite.part /in.age && [ "$(sqlite3 /out/ru.sqlite.part "PRAGMA quick_check")" = ok ] && mv /out/ru.sqlite.part /out/ru.sqlite || { rm -f /out/ru.sqlite.part; exit 1; }'
+echo "Russian server down for 10 minutes: $(basename "$latest") decrypted, $(docker run --rm --network none -v "$STATE":/out:ro lastcall-age:1 sqlite3 'file:/out/ru.sqlite?immutable=1' 'SELECT count(*) FROM ru_users') users"

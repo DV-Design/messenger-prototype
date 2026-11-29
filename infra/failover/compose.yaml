@@ -1,6 +1,7 @@
 # Mac side of the Italy-primary setup (see README.md). The router takes the name Caddy already
 # uses (messenger-signaling:8787) and forwards to the Italian server through a restricted SSH
 # tunnel, or to the local standby server (messenger-local) when the watchdog has promoted it.
+# ru-tunnel gives messenger-local the Russian store, as Italy has it.
 services:
   tunnel:
     image: alpine:3.22
@@ -19,6 +20,29 @@ services:
         done
     volumes:
       - ${LASTCALL_TUNNEL_KEYS:?keys directory}:/keys:ro
+    networks: [proxy]
+    restart: unless-stopped
+    mem_limit: 64m
+    logging: { driver: json-file, options: { max-size: 2m, max-file: '2' } }
+  ru-tunnel:
+    # Restricted SSH tunnel to ru-store on the Russian server, the same as Italy's: lastcall-store may
+    # only forward 127.0.0.1:8790. messenger-local writes Russian users there first when promoted.
+    image: alpine:3.22
+    container_name: lastcall-ru-tunnel
+    command:
+      - sh
+      - -c
+      - |
+        apk add --no-cache openssh-client >/dev/null
+        while true; do
+          ssh -i /keys/id_ed25519 -o IdentitiesOnly=yes -o UserKnownHostsFile=/keys/known_hosts \
+            -o StrictHostKeyChecking=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 \
+            -o ServerAliveCountMax=3 -o ConnectTimeout=10 -N \
+            -L 0.0.0.0:8790:127.0.0.1:8790 lastcall-store@62.173.151.174
+          sleep 5
+        done
+    volumes:
+      - ${LASTCALL_RU_TUNNEL_KEYS:?keys directory}:/keys:ro
     networks: [proxy]
     restart: unless-stopped
     mem_limit: 64m

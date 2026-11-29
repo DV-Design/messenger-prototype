@@ -30,6 +30,9 @@ Watchdog:
   reachable for 600 s → failback: Mac DB backed up, uploaded to Italy, Italy started, route to the
   tunnel, `messenger-local` stopped. Mode `standby`.
 - Data written to Italy after the last replica (up to 10 minutes) is lost on promote.
+- `lastcall-ru-tunnel` (always up, key `~/.config/lastcall/ru-tunnel-mac/`) gives `messenger-local` the
+  Russian store: when promoted, Russian users are written to Russia first, as on Italy
+  (`RU_STORE_TOKEN` in `infra/.env.public-services`).
 
 Logs: `~/Library/Logs/lastcall-{replicate,watchdog}.log`.
 
@@ -37,7 +40,9 @@ Logs: `~/Library/Logs/lastcall-{replicate,watchdog}.log`.
 
 ```bash
 cat ~/server/lastcall-failover/mode
-docker compose -f infra/failover/compose.yaml up -d      # router + tunnel
+LASTCALL_TUNNEL_KEYS=~/.config/lastcall/tunnel LASTCALL_FAILOVER_STATE=~/server/lastcall-failover \
+  LASTCALL_RU_TUNNEL_KEYS=~/.config/lastcall/ru-tunnel-mac \
+  docker compose -f infra/failover/compose.yaml up -d   # router + tunnels
 docker exec messenger-router nginx -s reload
 launchctl kickstart -k gui/$(id -u)/ru.lienad.lastcall-watchdog
 ```

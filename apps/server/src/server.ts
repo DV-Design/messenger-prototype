@@ -42,6 +42,8 @@ export interface ServerOptions extends ServiceOptions, RegistrationOptions {
   phoneHashSecret?: string;
   systemAccountKey?: string;
   ruStore?: RuStore;
+  /** Tests: retry held Russian records sooner. */
+  ruRetryMs?: number;
 }
 type Role = 'initiator' | 'responder';
 interface Peer {

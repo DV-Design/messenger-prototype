@@ -52,7 +52,7 @@ def valid_user(record, user_id):
     phone = text('phone', 16, False)
     if phone is not None and not E164.match(phone):
         raise ValueError('phone')
-    for key in ('phoneHash', 'emailHash'):
+    for key in ('phoneHash', 'emailHash', 'movedFrom'):
         value = text(key, 64, False)
         if value is not None and not HEX64.match(value):
             raise ValueError(key)
@@ -115,6 +115,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(400)
         now = int(time.time() * 1000)
         with connect() as db:
+            # Recovery onto a new device key: the new account keeps the number of the one it replaces.
+            if phone is None and record.get('movedFrom'):
+                row = db.execute('SELECT phone FROM ru_users WHERE user_id = ?', (record['movedFrom'],)).fetchone()
+                phone = row[0] if row else None
             # A reconciliation from Italy has no number (Italy never holds it): keep the stored one.
             db.execute('''INSERT INTO ru_users(user_id,public_key,username,display_name,phone,phone_hash,email_hash,push_token,watching,last_seen,created_at,updated_at)
                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?)

@@ -41,6 +41,8 @@ export interface DirectoryOptions extends ServiceOptions {
   systemAccountKey?: string;
   /** The Russian store; Russian numbers' data goes there first. */
   ruStore?: RuStore;
+  /** How long to wait before sending held Russian records again (default 60 s). */
+  ruRetryMs?: number;
   iceServers: () => RTCIceServer[];
   dbPath: string;
   maxUsers: number;
@@ -79,6 +81,13 @@ export class Directory {
       BEFORE UPDATE OF username ON directory_users
       WHEN NEW.username <> OLD.username
       BEGIN SELECT RAISE(ABORT, 'Immutable username'); END;
+      -- Russian users' records written while the Russian store was unreachable (the number included).
+      -- Kept here only until the store takes them; see ruFlush.
+      CREATE TABLE IF NOT EXISTS ru_held (
+        user_id TEXT PRIMARY KEY,
+        record TEXT NOT NULL,
+        held_at INTEGER NOT NULL
+      ) STRICT;
     `);
     // SQLite's built-in lower()/LIKE fold only ASCII. Keep existing stored names
     // intact and fold both operands with the same Unicode rule instead.
@@ -109,12 +118,44 @@ export class Directory {
       ...(email ? { emailHash: email.email_hash } : {}) };
   }
   private isRussian(userId: string) { return this.phone.record(userId)?.country === 'RU'; }
-  /** Primary write in Russia first: without the Russian store a Russian sign-up waits. */
+  /**
+   * Primary write in Russia first. When the Russian store does not answer, the record (number
+   * included) is held here and handed over as soon as the store is back (ruFlush), then removed.
+   * A server with no Russian store configured still refuses Russian numbers.
+   */
   private async ruFirst(record: RuUserRecord) {
-    // No Russian store, no Russian numbers: their data must not land only in Italy.
     if (!this.options.ruStore) throw new ServiceError('region-unavailable', 'Sign-up for Russian numbers is not available yet');
-    try { await this.options.ruStore.putUser(record); }
-    catch { throw new ServiceError('region-unavailable', 'Sign-up for Russian numbers is temporarily unavailable; try again later'); }
+    try { await this.options.ruStore.putUser(record); this.db.prepare('DELETE FROM ru_held WHERE user_id = ?').run(record.userId); }
+    catch {
+      // Keep a number held earlier (for this account, or the one it moves from) when this record has none.
+      const heldPhone = (userId?: string) => {
+        const row = userId ? this.db.prepare('SELECT record FROM ru_held WHERE user_id = ?').get(userId) as { record: string } | undefined : undefined;
+        return row ? (JSON.parse(row.record) as RuUserRecord).phone : undefined;
+      };
+      const phone = record.phone ?? heldPhone(record.userId) ?? heldPhone(record.movedFrom);
+      const merged = { ...record, ...(phone ? { phone } : {}) };
+      this.db.prepare('INSERT INTO ru_held (user_id, record, held_at) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET record = excluded.record').run(record.userId, JSON.stringify(merged), Date.now());
+      console.error('ru-store unreachable; the record is held here until it is back');
+    }
+  }
+  private ruFlushedAt = 0;
+  private ruFlushing = false;
+  /** Hands held records to the Russian store, oldest first; each leaves this database once stored. */
+  private async ruFlush(now: number) {
+    const store = this.options.ruStore;
+    if (!store || this.ruFlushing || now - this.ruFlushedAt < (this.options.ruRetryMs ?? 60_000)) return;
+    const rows = this.db.prepare('SELECT user_id, record FROM ru_held ORDER BY held_at').all() as Array<{ user_id: string; record: string }>;
+    if (!rows.length) return;
+    this.ruFlushing = true; this.ruFlushedAt = now;
+    try {
+      for (const row of rows) {
+        await store.putUser(JSON.parse(row.record) as RuUserRecord);
+        this.db.prepare('DELETE FROM ru_held WHERE user_id = ? AND record = ?').run(row.user_id, row.record);
+      }
+      console.info(`ru-store back: ${rows.length} held record(s) handed over`);
+      this.ruReconciledAt = 0; // Deletions and moves made meanwhile reach the store now.
+    } catch { /* Still unreachable: retried after ruRetryMs. */ }
+    finally { this.ruFlushing = false; }
   }
   private ruReconciledAt = 0;
   private ruReconciling = false;
@@ -137,7 +178,10 @@ export class Directory {
     } catch { console.error('ru-store reconciliation failed; retrying in 10 minutes'); }
     finally { this.ruReconciling = false; }
   }
-  private ruForget(userId: string) { void this.options.ruStore?.deleteUser(userId).catch(() => console.error('ru-store delete failed; the next reconciliation retries')); }
+  private ruForget(userId: string) {
+    this.db.prepare('DELETE FROM ru_held WHERE user_id = ?').run(userId);
+    void this.options.ruStore?.deleteUser(userId).catch(() => console.error('ru-store delete failed; the next reconciliation retries'));
+  }
   /** Moves a profile to a new device key, carrying its email and phone bindings. Callers provide the transaction. */
   private moveAccountInside(old: ProfileRow, userId: string, publicKey: string, phone?: { outcome: PhoneOutcome; visibility: PhoneVisibility }) {
     const oldEmail = this.db.prepare('SELECT email_hash FROM email_bindings WHERE user_id = ?').get(old.user_id) as { email_hash: string } | undefined;
@@ -210,7 +254,7 @@ export class Directory {
     try { this.services.expire(); this.email.expire(); this.invites.expire(); this.mailbox.expire(); this.phone.expire(); this.access.expire(); } catch { console.error('Directory quota cleanup failed'); }
     void this.mailbox.tick().catch(() => { /* Retried on the next tick. */ });
     void this.services.deliveryTick(this.isOnline).catch(() => { /* Retried on the next tick. */ });
-    void this.ruReconcile(now);
+    void this.ruFlush(now).then(() => this.ruReconcile(now));
     for (const connection of this.connections.values()) {
       if (!connection.userId && now >= connection.expiresAt) this.options.reject(connection.ws, 'auth-expired', 'Authentication challenge expired', true);
     }
@@ -263,7 +307,7 @@ export class Directory {
     const old = oldUserId ? this.row(oldUserId) : undefined;
     if (!old) throw new ServiceError('email-code-invalid', 'The code is invalid or expired');
     const russian = this.isRussian(old.user_id);
-    if (russian) await this.ruFirst({ ...this.ruRecord(old.user_id, publicKey, old.username, old.display_name), userId });
+    if (russian) await this.ruFirst({ ...this.ruRecord(old.user_id, publicKey, old.username, old.display_name), userId, movedFrom: old.user_id });
     this.services.atomically(() => this.moveAccountInside(old, userId, publicKey));
     if (russian) this.ruForget(old.user_id);
     const user = this.announceMove(old.user_id, userId);

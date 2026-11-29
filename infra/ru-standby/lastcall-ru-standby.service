@@ -1,0 +1,7 @@
+[Unit]
+Description=Decrypted ru-store copy while the Russian server is down
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/lastcall-ru-standby

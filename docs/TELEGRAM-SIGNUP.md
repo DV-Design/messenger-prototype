@@ -66,17 +66,27 @@ Owner's decisions of 2026-11-27. This file describes the design; it is not evide
 - The Russian server runs a small store service (`ru-store`) reachable from Italy only through a
   restricted SSH tunnel.
 - Registration, recovery and number linking of a Russian user write the profile, number, number
-  hash and email hash to `ru-store` **first**; Italy commits only after the Russian write
-  succeeded. Without the Russian server, Russian sign-ups wait ("try again later").
+  hash and email hash to `ru-store` **first**. When `ru-store` does not answer, Italy holds the
+  record (number included) in its `ru_held` table, the sign-up goes on, and every minute Italy
+  tries again; a record leaves `ru_held` once `ru-store` has it, then a reconciliation runs.
+  Recovery onto a new device key sends `movedFrom`, so the store keeps the number. A server with
+  no `ru-store` configured still refuses Russian numbers.
 - Later changes (name, last seen, push token, who they follow) reach `ru-store` with a full
   reconciliation of all Russian users every 10 minutes; deletions and moves are sent at once and
   the reconciliation removes anyone Italy no longer has.
 - Deployment: `infra/ru-store/` (Python standard library, systemd, 127.0.0.1:8790, user
-  `lastcall-ru`); Italy's `lastcall-ru-tunnel` container reaches it as `lastcall-store` (port
-  forward only). Backups: `ru_backup.py` every 30 minutes on the Russian server, fetched by Italy's
-  `lastcall-ru-pull.timer` into `/var/lib/lastcall-backup/ru/`; the age private key is
-  `~/.config/lastcall/ru-backup/key.txt` on the Mac.
-- The Mac standby has no ru-store: while it serves (Italy down) Russian numbers cannot sign up.
+  `lastcall-ru`); Italy's and the Mac's `lastcall-ru-tunnel` containers reach it as
+  `lastcall-store` (port forward to 127.0.0.1:8790 only, one key each). Backups: `ru_backup.py`
+  every 30 minutes on the Russian server, encrypted with age to both recipients in
+  `/etc/lastcall-ru/backup.age.pub`: the owner's Mac (`~/.config/lastcall/ru-backup/key.txt`) and
+  Italy (`/opt/lastcall/secrets/ru-age.key`). Italy's `lastcall-ru-pull.timer` fetches them into
+  `/var/lib/lastcall-backup/ru/`.
+- Russian server down: `lastcall-ru-standby.timer` on Italy (`infra/ru-standby/`, every 5 minutes)
+  decrypts the newest copy into `/var/lib/lastcall-ru-standby/ru.sqlite` after 10 minutes without
+  an answer, and deletes it once the Russian server has answered for 30 minutes. New records wait
+  in `ru_held` meanwhile (above).
+- Italy down: the Mac standby (`messenger-local`) has its own tunnel and writes Russian users to
+  Russia first, as Italy does; records held in Italy's replica are handed over from the Mac.
 - Messages stay end-to-end encrypted and pass through Italy's mailbox as before.
 - Every 30 minutes the Russian server makes an SQLite copy, encrypts it with `age` to a public
   key whose private key exists only on the owner's Mac, and copies it to Italy for disaster

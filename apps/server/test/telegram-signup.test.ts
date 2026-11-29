@@ -136,23 +136,42 @@ it('restores an account by number onto a new device key, keeping its username', 
   expect(await confirmNumber(env, createDeviceIdentity(), 'recover', '+381659998877')).toMatchObject({ type: 'error', code: 'phone-no-account' });
 });
 
-it('writes a Russian user to the Russian store first and refuses the sign-up when it is down', async () => {
+it('writes a Russian user to the Russian store first; while it is down the record is held here and handed over later', async () => {
   const records: RuUserRecord[] = [];
+  const indexes: string[][] = [];
   let up = false;
-  const env = await boot({ ruStore: { putUser: async record => { if (!up) throw new Error('down'); records.push(record); }, deleteUser: async () => undefined, syncIndex: async () => undefined } });
+  const env = await boot({ heartbeatMs: 40, ruRetryMs: 0, ruStore: { putUser: async record => { if (!up) throw new Error('down'); records.push(record); }, deleteUser: async () => undefined, syncIndex: async ids => { if (!up) throw new Error('down'); indexes.push(ids); } } });
   const ivan = createDeviceIdentity();
   const verified = await confirmNumber(env, ivan, 'register', '+79161234567');
   if (verified.type !== 'telegram-status' || !verified.proof) throw new Error('No proof');
-  expect(await new Client(env.url).auth(ivan, 'ivan_ru', { phoneProof: verified.proof })).toMatchObject({ type: 'error', code: 'region-unavailable' });
-  up = true;
+  // The Russian store is down: the sign-up still goes through.
   expect(await new Client(env.url).auth(ivan, 'ivan_ru', { phoneProof: verified.proof })).toMatchObject({ type: 'ready' });
-  expect(records).toEqual([expect.objectContaining({ userId: ivan.userId, username: 'ivan_ru', phone: '+79161234567' })]);
+  await new Promise(resolve => setTimeout(resolve, 150));
+  expect(records).toEqual([]);
+  up = true;
+  const deadline = Date.now() + 3000;
+  while (!indexes.length && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 20));
+  // The held record (with the number) reaches the store, then the reconciliation runs.
+  expect(records[0]).toEqual(expect.objectContaining({ userId: ivan.userId, username: 'ivan_ru', phone: '+79161234567' }));
+  expect(indexes[0]).toEqual([ivan.userId]);
+  // Handed over once: nothing is held any more.
+  const count = records.filter(record => record.phone).length;
+  await new Promise(resolve => setTimeout(resolve, 200));
+  expect(records.filter(record => record.phone)).toHaveLength(count);
   // A Serbian number never reaches the Russian store.
   const ana = createDeviceIdentity();
   const serbian = await confirmNumber(env, ana, 'register', '+381601234567');
   if (serbian.type !== 'telegram-status' || !serbian.proof) throw new Error('No proof');
   expect(await new Client(env.url).auth(ana, 'ana_rs', { phoneProof: serbian.proof })).toMatchObject({ type: 'ready' });
-  expect(records).toHaveLength(1);
+  expect(records.some(record => record.userId === ana.userId)).toBe(false);
+});
+
+it('a server without a Russian store refuses Russian numbers', async () => {
+  const env = await boot();
+  const ivan = createDeviceIdentity();
+  const verified = await confirmNumber(env, ivan, 'register', '+79161234568');
+  if (verified.type !== 'telegram-status' || !verified.proof) throw new Error('No proof');
+  expect(await new Client(env.url).auth(ivan, 'ivan_ru2', { phoneProof: verified.proof })).toMatchObject({ type: 'error', code: 'region-unavailable' });
 });
 
 it('finds people by number according to their visibility setting', async () => {
