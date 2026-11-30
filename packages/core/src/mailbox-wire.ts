@@ -33,4 +33,5 @@ export const mailboxReceiptSchema = z.object({ to: roomIdSchema, id: peerIdSchem
 export type MailboxReceipt = z.infer<typeof mailboxReceiptSchema>;
 export const mailboxAckSchema = z.object({ from: roomIdSchema, id: peerIdSchema, delivered: z.boolean() }).strict();
 export type MailboxAck = z.infer<typeof mailboxAckSchema>;
-export const mailboxRefusalSchema = z.enum(['unsupported', 'full']);
+/** limited: the sender may not start new chats now (sent only to apps that asked with blocksV1). */
+export const mailboxRefusalSchema = z.enum(['unsupported', 'full', 'limited']);

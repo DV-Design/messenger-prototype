@@ -851,5 +851,9 @@
  "Contacts joining LastCall": "Contacten die lid worden van LastCall",
  "A notice when someone from your phone book joins. The phone checks itself every few hours; the server keeps no phone books.": "Een melding als iemand uit je adresboek lid wordt. De telefoon controleert dit zelf om de paar uur; de server bewaart geen adresboeken.",
  "{name} joined LastCall": "{name} zit nu op LastCall",
- "Your contact is now on LastCall. Tap to write.": "Je contact zit nu op LastCall. Tik om te schrijven."
+ "Your contact is now on LastCall. Tap to write.": "Je contact zit nu op LastCall. Tik om te schrijven.",
+ "Report spam": "Spam melden",
+ "Report {name} as spam and block them? What they sent is deleted.": "{name} als spam melden en blokkeren? Wat diegene stuurde, wordt verwijderd.",
+ "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "Je kunt nu geen nieuwe chats beginnen: te veel nieuwe mensen op één dag, of je berichten zijn als spam gemeld. Je kunt nog steeds schrijven naar wie jou in zijn contacten heeft.",
+ "last seen a long time ago": "lang geleden gezien"
 }

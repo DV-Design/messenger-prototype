@@ -851,5 +851,9 @@
  "Contacts joining LastCall": "LastCall-এ যোগ দেওয়া কন্টাক্ট",
  "A notice when someone from your phone book joins. The phone checks itself every few hours; the server keeps no phone books.": "আপনার ফোনবুকের কেউ যোগ দিলে বিজ্ঞপ্তি। ফোন কয়েক ঘণ্টা পরপর নিজেই দেখে; সার্ভার কোনো ফোনবুক রাখে না।",
  "{name} joined LastCall": "{name} এখন LastCall-এ",
- "Your contact is now on LastCall. Tap to write.": "আপনার কন্টাক্ট এখন LastCall-এ। লিখতে চাপুন।"
+ "Your contact is now on LastCall. Tap to write.": "আপনার কন্টাক্ট এখন LastCall-এ। লিখতে চাপুন।",
+ "Report spam": "স্প্যাম রিপোর্ট করুন",
+ "Report {name} as spam and block them? What they sent is deleted.": "{name}-কে স্প্যাম হিসেবে রিপোর্ট করে ব্লক করবেন? যা পাঠানো হয়েছে তা মুছে যাবে।",
+ "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "এখন আপনি নতুন চ্যাট শুরু করতে পারবেন না: এক দিনে খুব বেশি নতুন মানুষ, অথবা আপনার বার্তাগুলো স্প্যাম হিসেবে রিপোর্ট করা হয়েছে। যাদের পরিচিতিতে আপনি আছেন, তাদের এখনও লিখতে পারবেন।",
+ "last seen a long time ago": "অনেক আগে দেখা গেছে"
 }

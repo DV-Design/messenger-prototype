@@ -851,5 +851,9 @@
  "Contacts joining LastCall": "LastCall に参加した連絡先",
  "A notice when someone from your phone book joins. The phone checks itself every few hours; the server keeps no phone books.": "電話帳の誰かが参加したときに通知します。スマートフォンが数時間ごとに自分で確認し、サーバーは電話帳を保存しません。",
  "{name} joined LastCall": "{name} さんが LastCall に参加しました",
- "Your contact is now on LastCall. Tap to write.": "連絡先の方が LastCall を始めました。タップしてメッセージを送れます。"
+ "Your contact is now on LastCall. Tap to write.": "連絡先の方が LastCall を始めました。タップしてメッセージを送れます。",
+ "Report spam": "スパムを報告",
+ "Report {name} as spam and block them? What they sent is deleted.": "{name} をスパムとして報告してブロックしますか？送られてきたものは削除されます。",
+ "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "現在、新しいチャットを始められません。1日に新しい相手が多すぎるか、あなたのメッセージがスパムとして報告されました。あなたを連絡先に登録している人には引き続き送信できます。",
+ "last seen a long time ago": "最終ログインはかなり前"
 }

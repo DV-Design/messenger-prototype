@@ -851,5 +851,9 @@
  "Contacts joining LastCall": "LastCall-дағы контактілер",
  "A notice when someone from your phone book joins. The phone checks itself every few hours; the server keeps no phone books.": "Телефон кітапшаңыздағы біреу тіркелгенде хабарлама. Телефон мұны бірнеше сағат сайын өзі тексереді; сервер телефон кітапшаларын сақтамайды.",
  "{name} joined LastCall": "{name} енді LastCall-да",
- "Your contact is now on LastCall. Tap to write.": "Контактіңіз енді LastCall-да. Жазу үшін басыңыз."
+ "Your contact is now on LastCall. Tap to write.": "Контактіңіз енді LastCall-да. Жазу үшін басыңыз.",
+ "Report spam": "Спам",
+ "Report {name} as spam and block them? What they sent is deleted.": "{name} туралы спам деп шағымданып, бұғаттау керек пе? Жібергендері жойылады.",
+ "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "Қазір жаңа чат бастай алмайсыз: бір тәулікте жаңа адамдар тым көп немесе хабарларыңызға спам деп шағымданды. Сізді контактілеріне қосқандарға жаза бересіз.",
+ "last seen a long time ago": "көптен бері кірмеген"
 }

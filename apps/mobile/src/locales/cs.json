@@ -851,5 +851,9 @@
  "Contacts joining LastCall": "Kontakty, které se přidaly do LastCall",
  "A notice when someone from your phone book joins. The phone checks itself every few hours; the server keeps no phone books.": "Upozornění, když se přidá někdo z vašeho adresáře. Telefon to kontroluje sám každých pár hodin; server žádné adresáře neukládá.",
  "{name} joined LastCall": "{name} je teď v LastCall",
- "Your contact is now on LastCall. Tap to write.": "Váš kontakt je teď v LastCall. Klepnutím napíšete."
+ "Your contact is now on LastCall. Tap to write.": "Váš kontakt je teď v LastCall. Klepnutím napíšete.",
+ "Report spam": "Nahlásit spam",
+ "Report {name} as spam and block them? What they sent is deleted.": "Nahlásit {name} jako spam a zablokovat? Co poslal(a), bude smazáno.",
+ "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "Teď nemůžete zakládat nové chaty: příliš mnoho nových lidí za den nebo byly vaše zprávy nahlášeny jako spam. Psát těm, kdo vás mají v kontaktech, můžete dál.",
+ "last seen a long time ago": "naposledy viděn(a) před dlouhou dobou"
 }

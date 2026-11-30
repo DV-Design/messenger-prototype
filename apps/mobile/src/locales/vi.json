@@ -851,5 +851,9 @@
  "Contacts joining LastCall": "Danh bạ tham gia LastCall",
  "A notice when someone from your phone book joins. The phone checks itself every few hours; the server keeps no phone books.": "Thông báo khi có người trong danh bạ tham gia. Điện thoại tự kiểm tra vài giờ một lần; máy chủ không lưu danh bạ.",
  "{name} joined LastCall": "{name} đã tham gia LastCall",
- "Your contact is now on LastCall. Tap to write.": "Liên hệ của bạn đã có trên LastCall. Chạm để nhắn tin."
+ "Your contact is now on LastCall. Tap to write.": "Liên hệ của bạn đã có trên LastCall. Chạm để nhắn tin.",
+ "Report spam": "Báo cáo spam",
+ "Report {name} as spam and block them? What they sent is deleted.": "Báo cáo {name} là spam và chặn? Những gì họ đã gửi sẽ bị xóa.",
+ "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "Hiện bạn không thể bắt đầu cuộc trò chuyện mới: quá nhiều người mới trong một ngày hoặc tin nhắn của bạn bị báo cáo là spam. Bạn vẫn có thể nhắn cho những người có bạn trong danh bạ.",
+ "last seen a long time ago": "truy cập từ lâu"
 }

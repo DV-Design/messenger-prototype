@@ -851,5 +851,9 @@
  "Contacts joining LastCall": "Контакти в LastCall",
  "A notice when someone from your phone book joins. The phone checks itself every few hours; the server keeps no phone books.": "Сповіщення, коли хтось із телефонної книги реєструється. Телефон перевіряє це сам раз на кілька годин; сервер не зберігає телефонні книги.",
  "{name} joined LastCall": "{name} тепер у LastCall",
- "Your contact is now on LastCall. Tap to write.": "Ваш контакт тепер у LastCall. Натисніть, щоб написати."
+ "Your contact is now on LastCall. Tap to write.": "Ваш контакт тепер у LastCall. Натисніть, щоб написати.",
+ "Report spam": "Спам",
+ "Report {name} as spam and block them? What they sent is deleted.": "Поскаржитися на {name} як на спам і заблокувати? Надіслане буде видалено.",
+ "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "Зараз ви не можете починати нові чати: забагато нових співрозмовників за добу або на ваші повідомлення скаржилися як на спам. Писати тим, у кого ви в контактах, як і раніше можна.",
+ "last seen a long time ago": "був(ла) давно"
 }

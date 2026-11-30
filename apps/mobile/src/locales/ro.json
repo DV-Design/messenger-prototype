@@ -851,5 +851,9 @@
  "Contacts joining LastCall": "Contacte care intră în LastCall",
  "A notice when someone from your phone book joins. The phone checks itself every few hours; the server keeps no phone books.": "O notificare când cineva din agenda dvs. se înscrie. Telefonul verifică singur la câteva ore; serverul nu păstrează agende.",
  "{name} joined LastCall": "{name} s-a alăturat LastCall",
- "Your contact is now on LastCall. Tap to write.": "Contactul dvs. este acum pe LastCall. Atingeți pentru a scrie."
+ "Your contact is now on LastCall. Tap to write.": "Contactul dvs. este acum pe LastCall. Atingeți pentru a scrie.",
+ "Report spam": "Raportează spam",
+ "Report {name} as spam and block them? What they sent is deleted.": "Raportezi pe {name} ca spam și îl blochezi? Ce a trimis va fi șters.",
+ "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "Acum nu poți începe conversații noi: prea multe persoane noi într-o zi sau mesajele tale au fost raportate ca spam. Poți scrie în continuare celor care te au în contacte.",
+ "last seen a long time ago": "văzut cu mult timp în urmă"
 }

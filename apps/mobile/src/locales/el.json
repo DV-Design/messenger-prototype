@@ -851,5 +851,9 @@
  "Contacts joining LastCall": "Επαφές που μπαίνουν στο LastCall",
  "A notice when someone from your phone book joins. The phone checks itself every few hours; the server keeps no phone books.": "Ειδοποίηση όταν κάποιος από τις επαφές σας εγγράφεται. Το τηλέφωνο ελέγχει μόνο του κάθε λίγες ώρες· ο διακομιστής δεν κρατά λίστες επαφών.",
  "{name} joined LastCall": "Ο/Η {name} μπήκε στο LastCall",
- "Your contact is now on LastCall. Tap to write.": "Η επαφή σας είναι πλέον στο LastCall. Πατήστε για να γράψετε."
+ "Your contact is now on LastCall. Tap to write.": "Η επαφή σας είναι πλέον στο LastCall. Πατήστε για να γράψετε.",
+ "Report spam": "Αναφορά spam",
+ "Report {name} as spam and block them? What they sent is deleted.": "Αναφορά του/της {name} ως spam και αποκλεισμός; Όσα έστειλε θα διαγραφούν.",
+ "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "Αυτή τη στιγμή δεν μπορείτε να ξεκινήσετε νέες συνομιλίες: πάρα πολλά νέα άτομα σε μία ημέρα ή τα μηνύματά σας αναφέρθηκαν ως spam. Μπορείτε ακόμη να γράφετε σε όσους σας έχουν στις επαφές τους.",
+ "last seen a long time ago": "εθεάθη πριν από πολύ καιρό"
 }

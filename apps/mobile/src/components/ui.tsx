@@ -81,7 +81,7 @@ export const lastSeen = (online: boolean, timestamp: number) => online
   ? t('online')
   : timestamp
     ? t('last seen {date} at {time}', { date: formatDate(timestamp, intlLocale, { day: 'numeric', month: 'short' }), time: time(timestamp) })
-    : t('offline');
+    : t('last seen a long time ago');
 export const connectionLabel = {
   idle: t('Connecting…'),
   connecting: t('Connecting to peer…'),

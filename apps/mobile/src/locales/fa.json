@@ -851,5 +851,9 @@
  "Contacts joining LastCall": "مخاطبانی که به LastCall می‌پیوندند",
  "A notice when someone from your phone book joins. The phone checks itself every few hours; the server keeps no phone books.": "اعلان وقتی کسی از دفترچه تلفن شما عضو می‌شود. گوشی هر چند ساعت خودش بررسی می‌کند؛ سرور دفترچه تلفن نگه نمی‌دارد.",
  "{name} joined LastCall": "{name} به LastCall پیوست",
- "Your contact is now on LastCall. Tap to write.": "مخاطب شما اکنون در LastCall است. برای نوشتن بزنید."
+ "Your contact is now on LastCall. Tap to write.": "مخاطب شما اکنون در LastCall است. برای نوشتن بزنید.",
+ "Report spam": "گزارش هرزنامه",
+ "Report {name} as spam and block them? What they sent is deleted.": "{name} را به‌عنوان هرزنامه گزارش و مسدود کنید؟ آنچه فرستاده حذف می‌شود.",
+ "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "اکنون نمی‌توانید گفت‌وگوی تازه شروع کنید: تعداد افراد تازه در یک روز زیاد است یا پیام‌های شما به‌عنوان هرزنامه گزارش شده‌اند. همچنان می‌توانید به کسانی بنویسید که شما را در مخاطبانشان دارند.",
+ "last seen a long time ago": "مدت‌ها پیش دیده شده"
 }

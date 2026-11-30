@@ -851,5 +851,9 @@
  "Contacts joining LastCall": "LastCall에 가입한 연락처",
  "A notice when someone from your phone book joins. The phone checks itself every few hours; the server keeps no phone books.": "주소록의 누군가가 가입하면 알려 드립니다. 휴대폰이 몇 시간마다 직접 확인하며, 서버는 주소록을 보관하지 않습니다.",
  "{name} joined LastCall": "{name}님이 LastCall에 가입했습니다",
- "Your contact is now on LastCall. Tap to write.": "연락처가 이제 LastCall에 있습니다. 눌러서 메시지를 보내세요."
+ "Your contact is now on LastCall. Tap to write.": "연락처가 이제 LastCall에 있습니다. 눌러서 메시지를 보내세요.",
+ "Report spam": "스팸 신고",
+ "Report {name} as spam and block them? What they sent is deleted.": "{name}님을 스팸으로 신고하고 차단할까요? 보낸 내용은 삭제됩니다.",
+ "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "지금은 새 채팅을 시작할 수 없습니다: 하루에 새 상대가 너무 많거나 메시지가 스팸으로 신고되었습니다. 회원님을 연락처에 저장한 사람에게는 계속 보낼 수 있습니다.",
+ "last seen a long time ago": "오래 전에 접속함"
 }

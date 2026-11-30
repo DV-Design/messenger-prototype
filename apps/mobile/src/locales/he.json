@@ -851,5 +851,9 @@
  "Contacts joining LastCall": "אנשי קשר שמצטרפים ל־LastCall",
  "A notice when someone from your phone book joins. The phone checks itself every few hours; the server keeps no phone books.": "התראה כשמישהו מספר הטלפונים שלכם מצטרף. הטלפון בודק זאת בעצמו כל כמה שעות; השרת לא שומר ספרי טלפונים.",
  "{name} joined LastCall": "{name} הצטרף/ה ל־LastCall",
- "Your contact is now on LastCall. Tap to write.": "איש הקשר שלכם נמצא עכשיו ב־LastCall. הקישו כדי לכתוב."
+ "Your contact is now on LastCall. Tap to write.": "איש הקשר שלכם נמצא עכשיו ב־LastCall. הקישו כדי לכתוב.",
+ "Report spam": "דיווח על ספאם",
+ "Report {name} as spam and block them? What they sent is deleted.": "לדווח על {name} כספאם ולחסום? מה שנשלח יימחק.",
+ "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "כרגע אי אפשר להתחיל צ׳אטים חדשים: יותר מדי אנשים חדשים ביום אחד, או שדווח על ההודעות שלך כספאם. עדיין אפשר לכתוב למי שנמצא אצלם באנשי הקשר.",
+ "last seen a long time ago": "נראה לפני הרבה זמן"
 }

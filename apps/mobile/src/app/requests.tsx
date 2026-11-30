@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Redirect, router } from 'expo-router';
-import { Text, View } from 'react-native';
+import { Alert, Text, View } from 'react-native';
 import type { MessageRequest } from '@messenger/core';
 import { Avatar, Button, SettingsPage, SwitchRow } from '../components/ui';
 import { client, errorText, useMessenger } from '../runtime';
@@ -46,6 +46,12 @@ function RequestCard({ request }: { request: MessageRequest }) {
       <View style={{ flex: 1 }}><Button title={t('Accept')} busy={busy} onPress={() => void run(async () => { const id = await client().acceptRequest(user.userId, { push, direct }); router.replace({ pathname: '/chat/[id]', params: { id } }); })} /></View>
       <View style={{ flex: 1 }}><Button secondary title={t('Decline')} disabled={busy} onPress={() => void run(() => client().declineRequest(user.userId))} /></View>
     </View>
-    <View style={{ paddingHorizontal: 16, paddingTop: 8 }}><Button danger title={t('Block')} disabled={busy} onPress={() => void run(() => client().blockRequest(user.userId))} /></View>
+    <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 8 }}>
+      <View style={{ flex: 1 }}><Button danger title={t('Block')} disabled={busy} onPress={() => void run(() => client().blockRequest(user.userId))} /></View>
+      <View style={{ flex: 1 }}><Button danger title={t('Report spam')} disabled={busy} onPress={() => Alert.alert(t('Report spam'), t('Report {name} as spam and block them? What they sent is deleted.', { name: user.displayName }), [
+        { text: t('Cancel'), style: 'cancel' },
+        { text: t('Report spam'), style: 'destructive', onPress: () => void run(() => client().reportRequest(user.userId)) },
+      ])} /></View>
+    </View>
   </View>;
 }

@@ -851,5 +851,9 @@
  "Contacts joining LastCall": "ผู้ติดต่อที่เข้าร่วม LastCall",
  "A notice when someone from your phone book joins. The phone checks itself every few hours; the server keeps no phone books.": "แจ้งเตือนเมื่อมีคนในสมุดโทรศัพท์ของคุณเข้าร่วม โทรศัพท์ตรวจเองทุกไม่กี่ชั่วโมง เซิร์ฟเวอร์ไม่เก็บสมุดโทรศัพท์",
  "{name} joined LastCall": "{name} เข้าร่วม LastCall แล้ว",
- "Your contact is now on LastCall. Tap to write.": "ผู้ติดต่อของคุณอยู่ใน LastCall แล้ว แตะเพื่อเขียนข้อความ"
+ "Your contact is now on LastCall. Tap to write.": "ผู้ติดต่อของคุณอยู่ใน LastCall แล้ว แตะเพื่อเขียนข้อความ",
+ "Report spam": "รายงานสแปม",
+ "Report {name} as spam and block them? What they sent is deleted.": "รายงาน {name} ว่าเป็นสแปมและบล็อกหรือไม่ สิ่งที่ส่งมาจะถูกลบ",
+ "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "ตอนนี้คุณเริ่มแชทใหม่ไม่ได้: มีคนใหม่มากเกินไปในหนึ่งวัน หรือข้อความของคุณถูกรายงานว่าเป็นสแปม คุณยังเขียนถึงคนที่มีคุณอยู่ในรายชื่อติดต่อได้",
+ "last seen a long time ago": "ใช้งานล่าสุดนานแล้ว"
 }

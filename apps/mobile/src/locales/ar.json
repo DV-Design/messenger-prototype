@@ -851,5 +851,9 @@
  "Contacts joining LastCall": "جهات الاتصال المنضمة إلى LastCall",
  "A notice when someone from your phone book joins. The phone checks itself every few hours; the server keeps no phone books.": "إشعار عندما ينضم شخص من دفتر هاتفك. يتحقق الهاتف من ذلك بنفسه كل بضع ساعات؛ ولا يحتفظ الخادم بدفاتر الهاتف.",
  "{name} joined LastCall": "انضم {name} إلى LastCall",
- "Your contact is now on LastCall. Tap to write.": "جهة اتصالك موجودة الآن في LastCall. اضغط للمراسلة."
+ "Your contact is now on LastCall. Tap to write.": "جهة اتصالك موجودة الآن في LastCall. اضغط للمراسلة.",
+ "Report spam": "الإبلاغ عن رسائل مزعجة",
+ "Report {name} as spam and block them? What they sent is deleted.": "هل تريد الإبلاغ عن {name} كرسائل مزعجة وحظره؟ سيتم حذف ما أرسله.",
+ "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "لا يمكنك بدء محادثات جديدة الآن: عدد كبير جدًا من الأشخاص الجدد في يوم واحد، أو تم الإبلاغ عن رسائلك كرسائل مزعجة. لا يزال بإمكانك الكتابة لمن أضافوك إلى جهات اتصالهم.",
+ "last seen a long time ago": "آخر ظهور منذ وقت طويل"
 }

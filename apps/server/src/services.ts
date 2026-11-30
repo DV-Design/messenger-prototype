@@ -2,6 +2,7 @@ import { createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto
 import type { DatabaseSync } from 'node:sqlite';
 import { normalizePhone, phoneLookupHash,pushPreviewSchema,pushPreviewEnvelopeSchema,callPushSchema,callPushEnvelopeSchema,type CallState, type DirectoryUser, type PhoneChallenge, type PhoneMatch, type ServiceCapabilities, type WakeIntent } from '@messenger/core';
 import {CallRegistry,CallControlError,type CallTiming,type CallAction} from './call-registry.js';
+import { ContactPolicy } from './contact-policy.js';
 import { DELIVERY_PUSH_TTL_MS, InvalidPushToken, type DeliveryRole, type EmailSender, type PushProvider, type SMSProvider } from './providers.js';
 
 export class ServiceError extends Error {
@@ -51,6 +52,8 @@ export class DirectoryServices {
   private secret?: Buffer;
   private now: () => number;
   private calls:CallRegistry;
+  /** Blocks, contact links and new-chat limits (contact-policy.ts). */
+  readonly policy: ContactPolicy;
   constructor(private db: DatabaseSync, private options: ServiceOptions, private lookup: (id: string) => DirectoryUser | undefined, private ice: () => RTCIceServer[],private onCallState?:(state:CallState)=>void,private onCallInvitation?:(recipient:string,invite:string)=>void) {
     this.now = options.serviceNow ?? Date.now;
     this.calls=new CallRegistry(this.now);
@@ -84,6 +87,7 @@ export class DirectoryServices {
     if(!columns.some(column=>column.name==='call_invite_v1'))this.db.exec('ALTER TABLE push_tokens ADD COLUMN call_invite_v1 INTEGER NOT NULL DEFAULT 0 CHECK(call_invite_v1 IN (0,1))');
     if(!columns.some(column=>column.name==='message_preview'))this.db.exec('ALTER TABLE push_tokens ADD COLUMN message_preview INTEGER NOT NULL DEFAULT 0 CHECK(message_preview IN (0,1))');
     if(!columns.some(column=>column.name==='delivery_v1'))this.db.exec('ALTER TABLE push_tokens ADD COLUMN delivery_v1 INTEGER NOT NULL DEFAULT 0 CHECK(delivery_v1 IN (0,1))');
+    this.policy = new ContactPolicy(this.db, this.now);
   }
   /** Removes every server-side identity-linked service record; content is never stored. */
   deleteAccount(userId: string) {
@@ -92,6 +96,7 @@ export class DirectoryServices {
   }
   /** Caller provides the transaction; for moving an account as a single atomic step. */
   deleteAccountInside(userId: string) {
+    this.policy.deleteAccountInside(userId);
     this.db.prepare('DELETE FROM push_consent WHERE recipient_id = ? OR sender_id = ?').run(userId, userId);
     this.db.prepare('DELETE FROM push_tokens WHERE user_id = ?').run(userId);
     this.db.prepare('DELETE FROM verified_phones WHERE user_id = ?').run(userId);
@@ -112,9 +117,9 @@ export class DirectoryServices {
     this.db.prepare('INSERT INTO moderation_reports (created_at, reporter_id, target_id, target_kind, conversation_id, reason, details) VALUES (?, ?, ?, ?, ?, ?, ?)')
       .run(this.now(), reporterId, targetId, targetKind, conversationId ?? null, reason, details ?? '');
   }
-  capabilities(userId: string,callInviteV1=false,deliveryV1=false,mailboxV1=false,endpointsV1=false): ServiceCapabilities {
+  capabilities(userId: string,callInviteV1=false,deliveryV1=false,mailboxV1=false,endpointsV1=false,blocksV1=false): ServiceCapabilities {
     // Released clients parse this strictly, so the field exists only for those that asked.
-    return { ...(endpointsV1&&this.options.clientEndpoints?.length?{endpoints:[...this.options.clientEndpoints]}:{}),...(mailboxV1?{mailboxV1:true}:{}),...(deliveryV1&&this.options.pushProvider?.sendDelivery?{deliveryV1:true}:{}),...(callInviteV1?{callInviteV1:true,serverEpoch:this.calls.epoch}:{}),phoneVerification: Boolean(this.options.smsProvider && this.secret), push: Boolean(this.options.pushProvider), relay: this.ice().some(server => (Array.isArray(server.urls) ? server.urls : [server.urls]).some(url => /^turns?:/.test(url))), phoneVerified: Boolean(this.options.enableLegacyPhoneServices && this.verified(userId)) };
+    return { ...(blocksV1?{blocksV1:true}:{}),...(endpointsV1&&this.options.clientEndpoints?.length?{endpoints:[...this.options.clientEndpoints]}:{}),...(mailboxV1?{mailboxV1:true}:{}),...(deliveryV1&&this.options.pushProvider?.sendDelivery?{deliveryV1:true}:{}),...(callInviteV1?{callInviteV1:true,serverEpoch:this.calls.epoch}:{}),phoneVerification: Boolean(this.options.smsProvider && this.secret), push: Boolean(this.options.pushProvider), relay: this.ice().some(server => (Array.isArray(server.urls) ? server.urls : [server.urls]).some(url => /^turns?:/.test(url))), phoneVerified: Boolean(this.options.enableLegacyPhoneServices && this.verified(userId)) };
   }
   private verified(userId: string) { return Boolean(this.db.prepare('SELECT 1 FROM verified_phones WHERE user_id = ?').get(userId)); }
   private checkOpen() { if (this.closed) throw unavailable(); }
@@ -136,7 +141,7 @@ export class DirectoryServices {
   /** One BEGIN IMMEDIATE for steps that span the directory and service tables. */
   atomically<T>(operation: () => T): T { this.checkOpen(); return this.transaction(operation); }
   expire() {
-    const now = this.now();this.calls.expire();
+    const now = this.now();this.calls.expire();this.policy.expire();
     for (const [id, value] of this.challenges) if (now >= value.expiresAt) { value.digest.fill(0); this.challenges.delete(id); }
     for (const [id, expiresAt] of this.wakeIntents) if (now >= expiresAt) this.wakeIntents.delete(id);
     this.db.prepare('DELETE FROM service_quotas WHERE period < ?').run(Math.floor(now / 3_600_000) - 1);

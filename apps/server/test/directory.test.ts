@@ -238,7 +238,7 @@ describe('immutable installation registration and directory synchronization', ()
     // Fixture a larger catalog without making the test depend on connection/rate limits.
     const db = new DatabaseSync(directoryDbPath);
     try {
-      const insert = db.prepare('INSERT INTO directory_users VALUES (?, ?, ?, ?, ?)');
+      const insert = db.prepare('INSERT INTO directory_users (user_id, public_key, username, display_name, last_seen) VALUES (?, ?, ?, ?, ?)');
       for (let i = 0; i < 103; i++) { const identity = createDeviceIdentity(); insert.run(identity.userId, identity.publicKey, `user_${String(i).padStart(3, '0')}`, 'Existing profile', 123); }
       expect(() => db.prepare("UPDATE directory_users SET username='renamed' WHERE username='user_000'").run()).toThrow('Immutable username');
     } finally { db.close(); }

@@ -17,13 +17,15 @@ import { directoryClientFrameSchema, signedRequestFields, userIdFromPublicKey, v
 export const DIRECTORY_PAGE = 30;
 export const DIRECTORY_SEARCH_LIMIT = 30;
 
-type ProfileRow = { user_id: string; public_key: string; username: string; display_name: string; last_seen: number };
+type ProfileRow = { user_id: string; public_key: string; username: string; display_name: string; last_seen: number; created_at?: number };
 interface Connection {
   ws: WebSocket;
   ip: string;
   /** The connection's registration policy, given the countries the phone reports (if any). */
   registrationMode: (countryHints?: readonly string[]) => RegistrationMode;
   identityMovedV1?: boolean;
+  /** Asked for blocksV1: gets the `limited` refusal and may send its blocks. */
+  blocksV1?: boolean;
   challenge?: string;
   expiresAt: number;
   userId?: string;
@@ -89,6 +91,9 @@ export class Directory {
         held_at INTEGER NOT NULL
       ) STRICT;
     `);
+    // Account age for the first-day limit on new chats; accounts made before this column count as old.
+    if (!(this.db.prepare('PRAGMA table_info(directory_users)').all() as Array<{ name: string }>).some(column => column.name === 'created_at'))
+      this.db.exec('ALTER TABLE directory_users ADD COLUMN created_at INTEGER NOT NULL DEFAULT 0');
     // SQLite's built-in lower()/LIKE fold only ASCII. Keep existing stored names
     // intact and fold both operands with the same Unicode rule instead.
     this.db.function('lastcall_fold', { deterministic: true }, (value) => String(value ?? '').normalize('NFKC').toLowerCase());
@@ -191,8 +196,8 @@ export class Directory {
     this.invites.revokeIssuer(old.user_id);
     this.email.unbindInside(old.user_id);
     this.db.prepare('DELETE FROM directory_users WHERE user_id = ?').run(old.user_id);
-    this.db.prepare('INSERT INTO directory_users (user_id, public_key, username, display_name, last_seen) VALUES (?, ?, ?, ?, ?)')
-      .run(userId, publicKey, old.username, old.display_name, Date.now());
+    this.db.prepare('INSERT INTO directory_users (user_id, public_key, username, display_name, last_seen, created_at) VALUES (?, ?, ?, ?, ?, ?)')
+      .run(userId, publicKey, old.username, old.display_name, Date.now(), old.created_at ?? 0);
     this.email.recordMoveInside(old.user_id, userId, old.username, oldEmail?.email_hash);
     if (phone) this.phone.bindInside(userId, phone.outcome, phone.visibility);
     else if (oldPhone) this.phone.bindInside(userId, { purpose: 'recover', phone: '', phoneHash: oldPhone.phone_hash, country: oldPhone.country ?? undefined, hint: oldPhone.hint }, oldPhone.visibility);
@@ -263,13 +268,14 @@ export class Directory {
   private row(userId: string) {
     return this.db.prepare('SELECT * FROM directory_users WHERE user_id = ?').get(userId) as ProfileRow | undefined;
   }
-  private user(row: ProfileRow): DirectoryUser {
-    return { userId: row.user_id, publicKey: row.public_key, username: row.username, displayName: row.display_name, lastSeen: row.last_seen, online: this.online.has(row.user_id) };
+  /** With a viewer: someone who blocked the viewer shows as last seen a long time ago. */
+  private user(row: ProfileRow, viewerId?: string): DirectoryUser {
+    const hidden = viewerId !== undefined && this.services.policy.blocks(row.user_id, viewerId);
+    return { userId: row.user_id, publicKey: row.public_key, username: row.username, displayName: row.display_name, lastSeen: hidden ? 0 : row.last_seen, online: !hidden && this.online.has(row.user_id) };
   }
   private notify(userId: string) {
     const row = this.row(userId); if (!row) return;
-    const user = this.user(row);
-    for (const connection of this.connections.values()) if (connection.userId && connection.watches.has(userId)) this.options.send(connection.ws, { type: 'presence', user });
+    for (const connection of this.connections.values()) if (connection.userId && connection.watches.has(userId)) this.options.send(connection.ws, { type: 'presence', user: this.user(row, connection.userId) });
   }
   /** Registration, binding and recovery prove the key per request and never publish presence. */
   private async oneShot(connection: Connection, operation: (challenge: string) => unknown) {
@@ -402,8 +408,8 @@ export class Directory {
           try {
             this.services.atomically(() => {
               if (!phoneOutcome) this.invites.assertRegistration(connection.registrationMode(frame.countryHints), frame.inviteCode, true);
-              this.db.prepare('INSERT INTO directory_users (user_id, public_key, username, display_name, last_seen) VALUES (?, ?, ?, ?, ?)')
-                .run(userId, frame.publicKey, frame.username, frame.displayName, Date.now());
+              this.db.prepare('INSERT INTO directory_users (user_id, public_key, username, display_name, last_seen, created_at) VALUES (?, ?, ?, ?, ?, ?)')
+                .run(userId, frame.publicKey, frame.username, frame.displayName, Date.now(), Date.now());
               if (emailHash) this.email.bindInside(userId, emailHash);
               if (phoneOutcome) this.phone.bindInside(userId, phoneOutcome);
             });
@@ -485,9 +491,16 @@ export class Directory {
       } else if (frame.type === 'services') {
         if(frame.callInviteV1===true)connection.callInviteV1=true;
         if(frame.mailboxV1===true){connection.mailboxV1=true;this.mailbox.enable(connection.userId);}
-        this.options.send(ws, { type: 'services', requestId: frame.requestId, capabilities: this.services.capabilities(connection.userId,frame.callInviteV1===true,frame.deliveryV1===true,frame.mailboxV1===true,frame.endpointsV1===true) });
+        if(frame.blocksV1===true)connection.blocksV1=true;
+        this.options.send(ws, { type: 'services', requestId: frame.requestId, capabilities: this.services.capabilities(connection.userId,frame.callInviteV1===true,frame.deliveryV1===true,frame.mailboxV1===true,frame.endpointsV1===true,frame.blocksV1===true) });
       } else if (frame.type === 'mailbox-put') {
         if (!this.row(frame.to)) throw new ServiceError('invalid-target', 'Unknown recipient');
+        // Blocked: taken and dropped, as Telegram does (the sender sees "sent", never "delivered").
+        if (this.services.policy.blocks(frame.to, connection.userId)) return this.options.send(ws, { type: 'mailbox-stored', requestId: frame.requestId, accepted: true });
+        if (this.services.policy.reach(connection.userId, frame.to, this.row(connection.userId)?.created_at ?? 0) === 'limited') {
+          if (connection.blocksV1) return this.options.send(ws, { type: 'mailbox-stored', requestId: frame.requestId, accepted: false, reason: 'limited' });
+          throw new ServiceError('new-chats-limited', 'You cannot start new chats right now');
+        }
         this.options.send(ws, { type: 'mailbox-stored', requestId: frame.requestId, ...this.mailbox.put(connection.userId, frame.to, frame.items) });
       } else if (frame.type === 'mailbox-fetch') {
         connection.mailboxV1 = true;
@@ -528,27 +541,33 @@ export class Directory {
         const escaped = frame.query.normalize('NFKC').toLowerCase().replace(/[\\%_]/g, (value) => `\\${value}`);
         const rows = this.db.prepare(`SELECT * FROM directory_users WHERE username LIKE ? ESCAPE '\\' OR lastcall_fold(display_name) LIKE ? ESCAPE '\\' ORDER BY username LIMIT ${DIRECTORY_SEARCH_LIMIT}`)
           .all(`${escaped}%`, `%${escaped}%`) as ProfileRow[];
-        this.options.send(ws, { type: 'results', requestId: frame.requestId, users: rows.map((row) => this.user(row)) });
+        this.options.send(ws, { type: 'results', requestId: frame.requestId, users: rows.map((row) => this.user(row, connection.userId)) });
       } else if (frame.type === 'lookup') {
-        const users = [...new Set(frame.userIds)].map((id) => this.row(id)).filter((row): row is ProfileRow => Boolean(row)).map((row) => this.user(row));
+        const users = [...new Set(frame.userIds)].map((id) => this.row(id)).filter((row): row is ProfileRow => Boolean(row)).map((row) => this.user(row, connection.userId));
         this.options.send(ws, { type: 'results', requestId: frame.requestId, users });
       } else if (frame.type === 'watch') {
         // Blocked and limited contacts stay watched (presence, moved keys) without the right to wake this phone.
         this.services.replaceWatchConsent(connection.userId, frame.consent ?? frame.userIds);
+        this.services.policy.replaceLinks(connection.userId, frame.userIds);
         connection.watches = new Set(frame.userIds);
         if (frame.identityMovedV1) connection.identityMovedV1 = true;
         // Initial snapshots and future changes go only to this explicit authenticated subscription.
         for (const id of connection.watches) {
-          const row = this.row(id); if (row) { this.options.send(ws, { type: 'presence', user: this.user(row) }); continue; }
+          const row = this.row(id); if (row) { this.options.send(ws, { type: 'presence', user: this.user(row, connection.userId) }); continue; }
           // Released clients treat an unknown frame as fatal, so this needs the explicit opt-in.
           const newId = connection.identityMovedV1 ? this.email.movedTo(id) : undefined;
           const moved = newId ? this.row(newId) : undefined;
           if (moved) this.options.send(ws, { type: 'identity-moved', oldUserId: id, user: this.user(moved) });
         }
+      } else if (frame.type === 'blocks') {
+        this.services.policy.replaceBlocks(connection.userId, frame.userIds);
+        this.notify(connection.userId); // those watching see the change (blocked ones: last seen long ago)
       } else if (frame.type === 'connect') {
         if (frame.to === connection.userId) return this.options.reject(ws, 'invalid-target', 'Cannot connect to self');
         const target = this.online.get(frame.to);
         if (!target) return this.options.reject(ws, 'peer-offline', 'The requested user is offline');
+        // Blocked, or not allowed to start a new chat now: the request goes nowhere.
+        if (this.services.policy.blocks(frame.to, connection.userId) || this.services.policy.reach(connection.userId, frame.to, this.row(connection.userId)?.created_at ?? 0) === 'limited') return;
         const sender = this.row(connection.userId)!;
         this.options.send(target.ws, { type: 'connect', from: this.user(sender) });
       }

@@ -851,5 +851,9 @@
  "Contacts joining LastCall": "加入 LastCall 的联系人",
  "A notice when someone from your phone book joins. The phone checks itself every few hours; the server keeps no phone books.": "通讯录中有人加入时通知你。手机每隔几小时自行检查；服务器不保存通讯录。",
  "{name} joined LastCall": "{name} 加入了 LastCall",
- "Your contact is now on LastCall. Tap to write.": "你的联系人现在在 LastCall 上。点按即可发消息。"
+ "Your contact is now on LastCall. Tap to write.": "你的联系人现在在 LastCall 上。点按即可发消息。",
+ "Report spam": "举报垃圾信息",
+ "Report {name} as spam and block them? What they sent is deleted.": "将 {name} 举报为垃圾信息并屏蔽？其发送的内容将被删除。",
+ "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "你暂时无法发起新的聊天：一天内新联系的人过多，或你的消息被举报为垃圾信息。你仍可以给通讯录里有你的人发消息。",
+ "last seen a long time ago": "很久以前在线"
 }

@@ -851,5 +851,9 @@
  "Contacts joining LastCall": "Kenalan yang menyertai LastCall",
  "A notice when someone from your phone book joins. The phone checks itself every few hours; the server keeps no phone books.": "Pemberitahuan apabila seseorang daripada buku telefon anda menyertai. Telefon menyemaknya sendiri setiap beberapa jam; pelayan tidak menyimpan buku telefon.",
  "{name} joined LastCall": "{name} telah menyertai LastCall",
- "Your contact is now on LastCall. Tap to write.": "Kenalan anda kini dalam LastCall. Ketik untuk menulis."
+ "Your contact is now on LastCall. Tap to write.": "Kenalan anda kini dalam LastCall. Ketik untuk menulis.",
+ "Report spam": "Laporkan spam",
+ "Report {name} as spam and block them? What they sent is deleted.": "Laporkan {name} sebagai spam dan sekat? Apa yang dihantar akan dipadam.",
+ "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "Anda tidak boleh memulakan sembang baharu sekarang: terlalu ramai orang baharu dalam sehari, atau mesej anda dilaporkan sebagai spam. Anda masih boleh menulis kepada mereka yang menyimpan anda dalam kenalan.",
+ "last seen a long time ago": "dilihat lama dahulu"
 }

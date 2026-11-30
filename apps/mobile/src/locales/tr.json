@@ -851,5 +851,9 @@
  "Contacts joining LastCall": "LastCall’a katılan kişiler",
  "A notice when someone from your phone book joins. The phone checks itself every few hours; the server keeps no phone books.": "Rehberindeki biri katıldığında bildirim. Telefon bunu birkaç saatte bir kendisi kontrol eder; sunucu rehber saklamaz.",
  "{name} joined LastCall": "{name} LastCall’a katıldı",
- "Your contact is now on LastCall. Tap to write.": "Kişin artık LastCall’da. Yazmak için dokun."
+ "Your contact is now on LastCall. Tap to write.": "Kişin artık LastCall’da. Yazmak için dokun.",
+ "Report spam": "Spam bildir",
+ "Report {name} as spam and block them? What they sent is deleted.": "{name} spam olarak bildirilip engellensin mi? Gönderdikleri silinecek.",
+ "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "Şu anda yeni sohbet başlatamazsınız: bir günde çok fazla yeni kişi var ya da mesajlarınız spam olarak bildirildi. Sizi kişilerine ekleyenlere yine de yazabilirsiniz.",
+ "last seen a long time ago": "uzun zaman önce görüldü"
 }

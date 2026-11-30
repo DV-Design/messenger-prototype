@@ -851,5 +851,9 @@
  "Contacts joining LastCall": "LastCall से जुड़ने वाले संपर्क",
  "A notice when someone from your phone book joins. The phone checks itself every few hours; the server keeps no phone books.": "जब आपकी फ़ोन बुक से कोई जुड़े तो सूचना। फ़ोन हर कुछ घंटों में खुद जाँचता है; सर्वर फ़ोन बुक नहीं रखता।",
  "{name} joined LastCall": "{name} अब LastCall पर हैं",
- "Your contact is now on LastCall. Tap to write.": "आपका संपर्क अब LastCall पर है। लिखने के लिए दबाएँ।"
+ "Your contact is now on LastCall. Tap to write.": "आपका संपर्क अब LastCall पर है। लिखने के लिए दबाएँ।",
+ "Report spam": "स्पैम की रिपोर्ट करें",
+ "Report {name} as spam and block them? What they sent is deleted.": "{name} को स्पैम के रूप में रिपोर्ट करके ब्लॉक करें? भेजी गई चीज़ें हटा दी जाएँगी।",
+ "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "अभी आप नई चैट शुरू नहीं कर सकते: एक दिन में बहुत ज़्यादा नए लोग, या आपके संदेशों की स्पैम के रूप में रिपोर्ट की गई। जिनके संपर्कों में आप हैं, उन्हें आप अब भी लिख सकते हैं।",
+ "last seen a long time ago": "बहुत समय पहले देखा गया"
 }

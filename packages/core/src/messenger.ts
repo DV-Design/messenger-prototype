@@ -32,7 +32,7 @@ export interface ContactPermissions {/** Wake this phone (pushes) and call. */pu
 export interface MessageRequest {user:DirectoryUser;/** Items waiting on the server (0 for a direct connection request from an older app). */waiting:number;}
 export interface PendingIncomingCall extends OpenedCallPush {state:'ringing'|'accepted';revision:number;}
 interface OutgoingInvitation extends CallInvitation {peerId:string;conversationId:string;video:boolean;serverEpoch?:string;offered:boolean;offering:boolean;ringing:boolean;sessionStarted:boolean;revision:number;operation:PendingOperation;timer?:ReturnType<typeof setTimeout>;expiry?:ReturnType<typeof setTimeout>;}
-export interface MessengerSnapshot {status:'idle'|'connecting'|'online'|'offline'|'error';/** The encrypted local history has been read; before that an empty chat list means "not loaded yet", not "no chats". */restored?:boolean;self?:DirectoryUser;contacts:DirectoryUser[];conversations:Conversation[];activeCall?:{conversationId:string;peerId:string;session:SessionSnapshot};pendingIncomingCall?:PendingIncomingCall;verifiedContacts:string[];blockedContacts:string[];messageRequests?:MessageRequest[];contactPermissions?:Record<string,ContactPermissions>;movedContacts?:Record<string,DirectoryUser>;error?:string;}
+export interface MessengerSnapshot {status:'idle'|'connecting'|'online'|'offline'|'error';/** The encrypted local history has been read; before that an empty chat list means "not loaded yet", not "no chats". */restored?:boolean;self?:DirectoryUser;contacts:DirectoryUser[];conversations:Conversation[];activeCall?:{conversationId:string;peerId:string;session:SessionSnapshot};pendingIncomingCall?:PendingIncomingCall;verifiedContacts:string[];blockedContacts:string[];messageRequests?:MessageRequest[];contactPermissions?:Record<string,ContactPermissions>;movedContacts?:Record<string,DirectoryUser>;/** People this account may not start a chat with right now (new-chat limit or spam reports); their messages wait. */newChatsLimited?:string[];error?:string;}
 export interface MessengerOptions {callCaptions?:boolean;/** Receives the server's address list (primary first) after sign-in; asks for it with endpointsV1. */onEndpoints?:(urls:string[])=>void;reconcileDeliveryOnConnect?:boolean;/** Texts and service records go through the encrypted server mailbox when the server and recipient support it. */mailbox?:boolean;serverUrl:string;identity:DeviceIdentity;username:string;displayName:string;emailProof?:string;/** Registration with a number confirmed through Telegram: no invitation or email needed. */phoneProof?:string;inviteCode?:string;/** Registration only, and only for a server whose policy announced `countryHints`. */countryHints?:string[];randomBytes?:RandomBytes;rtcFactory?:PeerSessionOptions['rtcFactory'];getUserMedia?:PeerSessionOptions['getUserMedia'];createMediaStream?:PeerSessionOptions['createMediaStream'];onChange?:(snapshot:MessengerSnapshot)=>void;/** Awaited before the history is encrypted and saved, so a phone can keep that work out of a screen animation; it must settle quickly. */whenIdle?:()=>Promise<void>;/** Per-record encrypted storage (SQLite on the phone); takes precedence over loadState/saveState, which are then read once to migrate and cleared after the first successful write. */records?:LocalRecordStore;clearLegacyState?:()=>Promise<void>;loadState?:()=>Promise<string|null>;saveState?:(sealed:string)=>Promise<void>;saveAttachment?:(key:string,sealed:string)=>Promise<void>;loadAttachment?:(key:string)=>Promise<string|null>;deleteAttachment?:(key:string)=>Promise<void>;
   /**
    * Files as plain bytes in the app's private storage (since 1.0.43: files are encrypted on the way, not on the
@@ -96,7 +96,7 @@ export class MessengerClient {
   /** Messages trimmed from memory, waiting to be written to the archive with the next save. */
   private archiveQueue:Array<{key:string;json:string}>=[];
   private permissions=new Map<string,ContactPermissions>();private incoming=new Map<string,MessageRequest>();private dropFrom=new Set<string>();
-  private mailboxRefused=new Set<string>();private mailboxPosting?:Promise<void>;private mailboxRepost=false;private mailboxFetching?:Promise<void>;private mailboxRefetch=false;
+  private mailboxRefused=new Set<string>();/** Strangers the server would not let this account start a chat with (spam limits), this session. */private limitedPeers=new Set<string>();private mailboxPosting?:Promise<void>;private mailboxRepost=false;private mailboxFetching?:Promise<void>;private mailboxRefetch=false;
   private mailboxApp:Array<{to:string;id:string;payload:unknown;expiresAt:number}>=[];private mailboxDefinitions=new Set<string>();private persistFailedAt=0;
   private options: Omit<MessengerOptions, 'inviteCode'>;
   private inviteCode?: string;
@@ -146,7 +146,7 @@ export class MessengerClient {
     for(const [peerId,pair] of this.pairs){const session=pair.session.getSnapshot();if(session.callState!=='idle'){activeCall={conversationId:directConversationId(this.options.identity.userId,peerId),peerId,session};break;}}
     if(!activeCall&&this.pendingIncoming){const incoming=this.pendingIncoming;activeCall={conversationId:incoming.conversationId,peerId:incoming.callerId,session:{status:'connecting',setup:'invitation',callId:incoming.callId,callVideo:incoming.video,callExpiresAt:incoming.expiresAt,messages:[],files:[],stats:{},muted:false,route:'unknown',callState:'incoming'}};}
     if(!activeCall&&this.pendingCall){const op=this.pendingCall;const snapshot=this.pairs.get(op.peerId!)?.session.getSnapshot();activeCall={conversationId:op.conversationId,peerId:op.peerId!,session:{status:'connecting',messages:[],muted:false,route:'unknown',stats:{},files:[],...snapshot,callState:'outgoing',callId:this.outgoingInvitation?.callId,callVideo:this.outgoingInvitation?.video,callExpiresAt:this.outgoingInvitation?.expiresAt}};}
-    return {status:this.status,restored:this.loaded,self:this.self?{...this.self}:undefined,contacts:[...this.contacts.values()].map(c=>({...c})),conversations:conversations.sort((a,b)=>b.updatedAt-a.updatedAt),activeCall,pendingIncomingCall:this.pendingIncoming?{...this.pendingIncoming}:undefined,verifiedContacts:[...this.verified],blockedContacts:[...this.blocked],messageRequests:[...this.incoming.values()].map(r=>({user:{...r.user},waiting:r.waiting})),contactPermissions:Object.fromEntries([...this.permissions].map(([id,p])=>[id,{...p}])),movedContacts:Object.fromEntries([...this.moved].map(([id,user])=>[id,{...user}])),error:this.error};
+    return {status:this.status,restored:this.loaded,self:this.self?{...this.self}:undefined,contacts:[...this.contacts.values()].map(c=>({...c})),conversations:conversations.sort((a,b)=>b.updatedAt-a.updatedAt),activeCall,pendingIncomingCall:this.pendingIncoming?{...this.pendingIncoming}:undefined,verifiedContacts:[...this.verified],blockedContacts:[...this.blocked],messageRequests:[...this.incoming.values()].map(r=>({user:{...r.user},waiting:r.waiting})),contactPermissions:Object.fromEntries([...this.permissions].map(([id,p])=>[id,{...p}])),movedContacts:Object.fromEntries([...this.moved].map(([id,user])=>[id,{...user}])),...(this.limitedPeers.size?{newChatsLimited:[...this.limitedPeers]}:{}),error:this.error};
   }
   private emit(){this.options.onChange?.(this.getSnapshot());}
   private report(error:unknown){this.error=error instanceof Error?error.message:'Messenger operation failed';this.emit();}
@@ -239,7 +239,7 @@ export class MessengerClient {
           }else if(frame.type==='ready'){
             if(!challenged||ready||frame.self.userId!==this.options.identity.userId||frame.self.publicKey!==this.options.identity.publicKey)throw new Error('Directory identity mismatch');
             this.inviteCode = undefined;this.countryHints = undefined;
-            ready=true;this.deliverySent=undefined;this.services=undefined;this.servicesRequest=undefined;this.wakeCapabilitiesRequest=undefined;this.self=frame.self;this.status='online';this.attempt=0;this.error=undefined;this.mailboxRefused.clear();this.mailboxDefinitions.clear();finish();this.watch();this.wakePending();this.emit();
+            ready=true;this.deliverySent=undefined;this.services=undefined;this.servicesRequest=undefined;this.wakeCapabilitiesRequest=undefined;this.self=frame.self;this.status='online';this.attempt=0;this.error=undefined;this.mailboxRefused.clear();this.limitedPeers.clear();this.mailboxDefinitions.clear();finish();this.watch();this.wakePending();this.emit();
             void this.startMailbox();
             void this.refreshContacts().catch(e=>this.report(e));
           }else if(frame.type==='error'){
@@ -292,7 +292,7 @@ export class MessengerClient {
   }
   async getServices():Promise<ServiceCapabilities>{
     if(this.services&&this.status==='online')return {...this.services};
-    if(!this.servicesRequest){const socket=this.socket;const request=(this.deliveryProbe=this.deliveryRefused?undefined:socket,this.requestFrame({type:'services',callInviteV1:true,...(this.deliveryRefused?{}:{deliveryV1:true,...(this.options.mailbox?{mailboxV1:true as const}:{}),...(this.options.onEndpoints?{endpointsV1:true as const}:{})})},'services')).then(frame=>{const capabilities={...frame.capabilities};if(this.socket===socket&&this.status==='online')this.services=capabilities;if(capabilities.endpoints?.length)try{this.options.onEndpoints?.(capabilities.endpoints);}catch{/* storing the list is best effort */}return capabilities;});this.servicesRequest=request;
+    if(!this.servicesRequest){const socket=this.socket;const request=(this.deliveryProbe=this.deliveryRefused?undefined:socket,this.requestFrame({type:'services',callInviteV1:true,...(this.deliveryRefused?{}:{deliveryV1:true,blocksV1:true,...(this.options.mailbox?{mailboxV1:true as const}:{}),...(this.options.onEndpoints?{endpointsV1:true as const}:{})})},'services')).then(frame=>{const capabilities={...frame.capabilities};if(this.socket===socket&&this.status==='online'){this.services=capabilities;this.sendBlocks();}if(capabilities.endpoints?.length)try{this.options.onEndpoints?.(capabilities.endpoints);}catch{/* storing the list is best effort */}return capabilities;});this.servicesRequest=request;
       void request.finally(()=>{if(this.servicesRequest===request)this.servicesRequest=undefined;}).catch(()=>{});
     }
     return {...await this.servicesRequest};
@@ -416,7 +416,9 @@ export class MessengerClient {
   async search(query:string):Promise<DirectoryUser[]>{return this.request('search',query.normalize('NFKC').trim().replace(/^@/,'').trim().toLowerCase());}
   async listUsers(cursor?:string):Promise<DirectoryPage>{const frame=await this.requestFrame({type:'list-users',...(cursor!==undefined?{cursor}: {})},'users-page');return {users:frame.users.map(user=>({...user})),...(frame.nextCursor!==undefined?{nextCursor:frame.nextCursor}: {})};}
   /** Every contact is watched (presence, moved keys); only those neither blocked nor limited may wake this phone (pushes, calls). */
-  private watch(){if(this.status!=='online')return;const userIds=[...this.contacts.keys()];const consent=userIds.filter(id=>this.allowsPush(id));this.directorySend({type:'watch',userIds,identityMovedV1:true,...(consent.length!==userIds.length?{consent}:{})});}
+  private watch(){if(this.status!=='online')return;const userIds=[...this.contacts.keys()];const consent=userIds.filter(id=>this.allowsPush(id));this.directorySend({type:'watch',userIds,identityMovedV1:true,...(consent.length!==userIds.length?{consent}:{})});this.sendBlocks();}
+  /** The server keeps blocks too (blocksV1): it drops their messages and hides presence from them, as Telegram does. */
+  private sendBlocks(){if(this.status!=='online'||!this.services?.blocksV1)return;this.directorySend({type:'blocks',userIds:[...this.blocked]});}
   private allowsPush(id:string){return !this.blocked.has(id)&&(this.permissions.get(id)?.push??true);}
   private allowsDirect(id:string){return !this.blocked.has(id)&&(this.permissions.get(id)?.direct??true);}
   private addRequest(user:DirectoryUser,waiting:number){
@@ -478,6 +480,11 @@ export class MessengerClient {
   }
   async unblockContact(userId:string):Promise<void>{await this.restore();this.assertActive();if(this.blocked.delete(userId)){this.watch();this.changed();}}
   /** Sends report metadata to the authenticated directory; message content is never included. */
+  /** Telegram's "Report spam" on a chat from a stranger: the report, then the block (what waits is dropped). */
+  async reportRequest(userId:string,reason:ReportReason='spam'):Promise<void>{
+    await this.restore();this.assertActive();if(!this.incoming.has(userId))throw new Error('Unknown message request');
+    await this.requestFrame({type:'report',targetId:userId,targetKind:'user',reason},'report-received');await this.blockRequest(userId);
+  }
   async reportContent(input:{targetId:string;targetKind:'user'|'group';conversationId?:string;reason:ReportReason;details?:string}):Promise<void>{await this.restore();this.assertActive();if(input.targetKind==='user'&&!this.contacts.has(input.targetId))throw new Error('Unknown contact');if(input.targetKind==='group'){const c=this.conversations.get(input.targetId);if(!c||c.kind!=='group')throw new Error('Unknown group');}await this.requestFrame({type:'report',...input},'report-received');}
   private async addContactWork(user:DirectoryUser):Promise<string>{await this.restore();this.remember(user);const c=this.ensureDirect(user);c.hidden=undefined;c.implicit=undefined;this.watch();this.changed();if(user.online&&this.status==='online')void this.ensurePair(user.userId,true).catch(e=>this.report(e));return c.id;}
   private validConversation(peerId:string,conversationId:string|undefined){if(!conversationId)return false;const c=this.conversations.get(conversationId);return !!c&&c.memberIds.includes(peerId)&&c.memberIds.includes(this.options.identity.userId);}
@@ -742,11 +749,11 @@ export class MessengerClient {
         const batch:typeof sealed=[];let chars=0;
         while(sealed.length&&batch.length<MAX_MAILBOX_PUT_ITEMS&&(!batch.length||chars+sealed[0]!.envelope.length<=MAX_MAILBOX_BATCH_CHARS)){const next=sealed.shift()!;chars+=next.envelope.length;batch.push(next);}
         if(!this.mailboxReady())return;
-        let reply:{accepted:boolean;reason?:'unsupported'|'full'};
+        let reply:{accepted:boolean;reason?:'unsupported'|'full'|'limited'};
         // One recipient's refusal or error must not hold up the others; this one goes the direct way for this session.
         try{reply=await this.requestFrame({type:'mailbox-put',to:peer,items:batch.map(({item,envelope})=>({id:item.id,kind:item.kind,envelope,expiresAt:Math.max(1,Math.floor(item.expiresAt))}))},'mailbox-stored');}
         catch{if(!this.mailboxReady())return;reply={accepted:false,reason:'full'};}
-        if(!reply.accepted){this.mailboxRefused.add(peer);this.mailboxApp=this.mailboxApp.filter(x=>x.to!==peer||reply.reason==='full');this.wakePending();break;}
+        if(!reply.accepted){if(reply.reason==='limited'&&!this.limitedPeers.has(peer)){this.limitedPeers.add(peer);this.emit();}this.mailboxRefused.add(peer);this.mailboxApp=this.mailboxApp.filter(x=>x.to!==peer||reply.reason==='full');this.wakePending();break;}
         for(const {item} of batch){
           if(item.definition)this.mailboxDefinitions.add(item.definition);
           if(item.app)this.mailboxApp=this.mailboxApp.filter(x=>!(x.to===item.app!.to&&x.id===item.app!.id));
