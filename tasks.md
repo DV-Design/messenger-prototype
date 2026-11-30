@@ -21,12 +21,14 @@
 - [X] `artifacts/LastCall-1.0.54-store.aab` 62563534 bytes, sha256 `58374ef199ec01346c2ea0df84254a4152b4f2f05bb9ff221aa1c6292e710248`;
   the manifest has the transfer job and service and RUN_USER_INITIATED_JOBS; emulator: starts, onboarding, no JS
   errors (no account there, so blocks and transfers were not tried)
-- [ ] Deploy the server to Italy and the Mac standby before publishing: 1.0.54 asks for `blocksV1`, and an older
-  server refuses that services request (the app then also drops delivery and mailbox flags for the session)
+- [X] 2026-11-30, owner's yes: server deployed on Italy (new tables in place, healthy, no errors) and the Mac standby
+  image rebuilt (`messenger-local` recreated, not started, mode standby). Needed before publishing: 1.0.54 asks for
+  `blocksV1`, and an older server refuses that services request. Contact lists fill in as apps connect
 - [ ] On phones: block → the other side sees "long ago" and their messages never arrive; Report spam; a large file
   keeps going with the screen off (Android 14+ and older)
-- [ ] Owner's decision: encrypt files under 100 MB on the phone (reverses the 2026-11-24 decision "encrypted on the
-  way only") and warn above 100 MB, or keep as is
+- [X] Owner, 2026-11-30: files are not encrypted on the phone (the 2026-11-24 decision stands; all files, any size, are
+  encrypted on the way). msg-11x closed as not wanted
+- [ ] Publish 1.0.54 (needs the owner's yes)
 
 # Russian data failover, as the owner described it (2026-11-29)
 
