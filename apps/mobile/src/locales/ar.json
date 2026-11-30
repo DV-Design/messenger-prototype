@@ -855,5 +855,9 @@
  "Report spam": "الإبلاغ عن رسائل مزعجة",
  "Report {name} as spam and block them? What they sent is deleted.": "هل تريد الإبلاغ عن {name} كرسائل مزعجة وحظره؟ سيتم حذف ما أرسله.",
  "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "لا يمكنك بدء محادثات جديدة الآن: عدد كبير جدًا من الأشخاص الجدد في يوم واحد، أو تم الإبلاغ عن رسائلك كرسائل مزعجة. لا يزال بإمكانك الكتابة لمن أضافوك إلى جهات اتصالهم.",
- "last seen a long time ago": "آخر ظهور منذ وقت طويل"
+ "last seen a long time ago": "آخر ظهور منذ وقت طويل",
+ "{count} files: {percent}%": "{count} ملفات: {percent}%",
+ "Receiving {name}: {percent}%": "جارٍ استلام «{name}»: {percent}%",
+ "Sending {name}: {percent}%": "جارٍ إرسال «{name}»: {percent}%",
+ "Files": "الملفات"
 }

@@ -855,5 +855,9 @@
  "Report spam": "Signaler un spam",
  "Report {name} as spam and block them? What they sent is deleted.": "Signaler {name} comme spam et le bloquer ? Ce qu’il a envoyé sera supprimé.",
  "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "Vous ne pouvez pas commencer de nouvelles discussions pour le moment : trop de nouvelles personnes en un jour, ou vos messages ont été signalés comme spam. Vous pouvez toujours écrire à ceux qui vous ont dans leurs contacts.",
- "last seen a long time ago": "vu il y a longtemps"
+ "last seen a long time ago": "vu il y a longtemps",
+ "{count} files: {percent}%": "{count} fichiers : {percent} %",
+ "Receiving {name}: {percent}%": "Réception de « {name} » : {percent} %",
+ "Sending {name}: {percent}%": "Envoi de « {name} » : {percent} %",
+ "Files": "Fichiers"
 }

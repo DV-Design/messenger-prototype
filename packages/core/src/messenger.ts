@@ -40,7 +40,9 @@ export interface MessengerOptions {callCaptions?:boolean;/** Receives the server
    */
   savePlainAttachment?:(key:string,data:Uint8Array)=>Promise<void>;loadPlainAttachment?:(key:string)=>Promise<Uint8Array|null>;
   /** Large files (up to 1 GiB) live as plain files in app storage under the attachment key; the core only streams them. Without it this client neither sends nor accepts them. */
-  bulkFiles?:BulkFileStore;}
+  bulkFiles?:BulkFileStore;
+  /** Called once after the history is read: deletes stored files whose key is not in `keep`. */
+  pruneAttachments?:(keep:ReadonlySet<string>)=>Promise<void>;}
 export interface BulkFileStore {read(key:string,name:string,offset:number,length:number):Promise<Uint8Array>;openIncoming(key:string,name:string,size:number):Promise<BulkSink>;}
 export const MAX_CONTACTS=100;
 export const MAX_GROUPS=32;
@@ -208,7 +210,10 @@ export class MessengerClient {
       for(const id of Object.keys(state.permissions??{}))if(!contacts.has(id))throw new Error('Invalid stored permissions');
       this.permissions=new Map(Object.entries(state.permissions??{}));
       this.contacts=contacts;this.verified=new Set(state.verified??[]);this.blocked=new Set(state.blocked??[]);this.conversations=conversations;this.pending=state.pending.map(p=>{const c=conversations.get(p.conversationId)!;const item=p.type==='file'?c.files.find(f=>f.id===p.messageId)!:c.messages.find(m=>m.id===p.messageId)!;return {...p,type:p.type??'message',author:p.author??own,createdAt:p.createdAt??item.timestamp,expiresAt:p.expiresAt??item.timestamp+OUTBOX_TTL_MS};});
-      for(const p of this.pending)this.committed.add(this.pendingKey(p));this.loaded=true;await this.expirePending();
+      for(const p of this.pending)this.committed.add(this.pendingKey(p));
+      // A crash between saving a file and saving its record leaves a file nothing points to; nothing else writes before this.
+      if(this.options.pruneAttachments){const keep=new Set<string>();for(const c of conversations.values())for(const f of c.files){if(f.blobKey)keep.add(f.blobKey);if(f.large)keep.add(attachmentKey(f.senderId,f.id,c.id));}try{await this.options.pruneAttachments(keep);}catch(error){this.report(error);}}
+      this.loaded=true;await this.expirePending();
       if(this.migrating){this.dirty=true;this.scheduleSave();}
       this.emit();
     })();return this.restorePromise;

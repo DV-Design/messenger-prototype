@@ -855,5 +855,9 @@
  "Report spam": "スパムを報告",
  "Report {name} as spam and block them? What they sent is deleted.": "{name} をスパムとして報告してブロックしますか？送られてきたものは削除されます。",
  "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "現在、新しいチャットを始められません。1日に新しい相手が多すぎるか、あなたのメッセージがスパムとして報告されました。あなたを連絡先に登録している人には引き続き送信できます。",
- "last seen a long time ago": "最終ログインはかなり前"
+ "last seen a long time ago": "最終ログインはかなり前",
+ "{count} files: {percent}%": "{count} 件のファイル：{percent}%",
+ "Receiving {name}: {percent}%": "「{name}」を受信中：{percent}%",
+ "Sending {name}: {percent}%": "「{name}」を送信中：{percent}%",
+ "Files": "ファイル"
 }

@@ -19,7 +19,7 @@ const config: ExpoConfig = {
   name: 'LastCall',
   slug: 'messenger-prototype',
   icon: './assets/lastcall-icon.png',
-  version: '1.0.53',
+  version: '1.0.54',
   scheme: 'messenger-preview',
   orientation: 'default',
   userInterfaceStyle: 'light',
@@ -41,7 +41,7 @@ const config: ExpoConfig = {
   },
   android: {
     package: androidPackage,
-    versionCode: 68,
+    versionCode: 69,
     allowBackup: false,
     adaptiveIcon: { foregroundImage: './assets/lastcall-icon.png', backgroundColor: '#FFFFFF' },
     ...(googleServicesFile ? { googleServicesFile } : {}),
@@ -77,6 +77,7 @@ const config: ExpoConfig = {
     './plugins/withRoomKeep.cjs',
     // "Share → LastCall" for text and any files, and "LastCall" in the text selection menu.
     './plugins/withLastCallShare.cjs',
+    './plugins/withLastCallTransfer.cjs',
     ['@config-plugins/react-native-webrtc', {
       cameraPermission: 'Camera is used for video calls you start yourself.',
       microphonePermission: 'Microphone is used for voice and video calls.',

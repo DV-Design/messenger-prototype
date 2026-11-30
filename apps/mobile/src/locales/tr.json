@@ -855,5 +855,9 @@
  "Report spam": "Spam bildir",
  "Report {name} as spam and block them? What they sent is deleted.": "{name} spam olarak bildirilip engellensin mi? Gönderdikleri silinecek.",
  "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "Şu anda yeni sohbet başlatamazsınız: bir günde çok fazla yeni kişi var ya da mesajlarınız spam olarak bildirildi. Sizi kişilerine ekleyenlere yine de yazabilirsiniz.",
- "last seen a long time ago": "uzun zaman önce görüldü"
+ "last seen a long time ago": "uzun zaman önce görüldü",
+ "{count} files: {percent}%": "{count} dosya: %{percent}",
+ "Receiving {name}: {percent}%": "“{name}” alınıyor: %{percent}",
+ "Sending {name}: {percent}%": "“{name}” gönderiliyor: %{percent}",
+ "Files": "Dosyalar"
 }

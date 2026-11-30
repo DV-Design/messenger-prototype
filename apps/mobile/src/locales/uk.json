@@ -855,5 +855,9 @@
  "Report spam": "Спам",
  "Report {name} as spam and block them? What they sent is deleted.": "Поскаржитися на {name} як на спам і заблокувати? Надіслане буде видалено.",
  "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "Зараз ви не можете починати нові чати: забагато нових співрозмовників за добу або на ваші повідомлення скаржилися як на спам. Писати тим, у кого ви в контактах, як і раніше можна.",
- "last seen a long time ago": "був(ла) давно"
+ "last seen a long time ago": "був(ла) давно",
+ "{count} files: {percent}%": "Файлів: {count} — {percent}%",
+ "Receiving {name}: {percent}%": "Отримання «{name}»: {percent}%",
+ "Sending {name}: {percent}%": "Надсилання «{name}»: {percent}%",
+ "Files": "Файли"
 }

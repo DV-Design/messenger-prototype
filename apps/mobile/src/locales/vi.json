@@ -855,5 +855,9 @@
  "Report spam": "Báo cáo spam",
  "Report {name} as spam and block them? What they sent is deleted.": "Báo cáo {name} là spam và chặn? Những gì họ đã gửi sẽ bị xóa.",
  "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "Hiện bạn không thể bắt đầu cuộc trò chuyện mới: quá nhiều người mới trong một ngày hoặc tin nhắn của bạn bị báo cáo là spam. Bạn vẫn có thể nhắn cho những người có bạn trong danh bạ.",
- "last seen a long time ago": "truy cập từ lâu"
+ "last seen a long time ago": "truy cập từ lâu",
+ "{count} files: {percent}%": "{count} tệp: {percent}%",
+ "Receiving {name}: {percent}%": "Đang nhận “{name}”: {percent}%",
+ "Sending {name}: {percent}%": "Đang gửi “{name}”: {percent}%",
+ "Files": "Tệp"
 }

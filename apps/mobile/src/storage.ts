@@ -173,6 +173,14 @@ export async function sealedStateAdapter(identity: DeviceIdentity, serverUrl: st
       if (sealed.length > MAX_SEALED_ATTACHMENT_BYTES) throw new Error(t('Encrypted attachment exceeds the allowed size.'));
       return sealed;
     },
+    /** Files of this account left without a record (a crash between the two saves). */
+    pruneAttachments: (keep: ReadonlySet<string>) => serialized(async () => {
+      if (!attachments.exists) return;
+      for (const item of attachments.list()) {
+        const match = /^([0-9a-f]{64})\.(file|bin|sealed|next)$/.exec(item.name);
+        if (match && !keep.has(match[1]!) && item instanceof File) item.delete();
+      }
+    }),
     deleteAttachment: (key: string) => {
       const source = attachment(key);
       return serialized(async () => {

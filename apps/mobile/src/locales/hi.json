@@ -855,5 +855,9 @@
  "Report spam": "स्पैम की रिपोर्ट करें",
  "Report {name} as spam and block them? What they sent is deleted.": "{name} को स्पैम के रूप में रिपोर्ट करके ब्लॉक करें? भेजी गई चीज़ें हटा दी जाएँगी।",
  "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "अभी आप नई चैट शुरू नहीं कर सकते: एक दिन में बहुत ज़्यादा नए लोग, या आपके संदेशों की स्पैम के रूप में रिपोर्ट की गई। जिनके संपर्कों में आप हैं, उन्हें आप अब भी लिख सकते हैं।",
- "last seen a long time ago": "बहुत समय पहले देखा गया"
+ "last seen a long time ago": "बहुत समय पहले देखा गया",
+ "{count} files: {percent}%": "{count} फ़ाइलें: {percent}%",
+ "Receiving {name}: {percent}%": "“{name}” प्राप्त हो रही है: {percent}%",
+ "Sending {name}: {percent}%": "“{name}” भेजी जा रही है: {percent}%",
+ "Files": "फ़ाइलें"
 }

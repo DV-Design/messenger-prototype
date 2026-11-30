@@ -855,5 +855,9 @@
  "Report spam": "举报垃圾信息",
  "Report {name} as spam and block them? What they sent is deleted.": "将 {name} 举报为垃圾信息并屏蔽？其发送的内容将被删除。",
  "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "你暂时无法发起新的聊天：一天内新联系的人过多，或你的消息被举报为垃圾信息。你仍可以给通讯录里有你的人发消息。",
- "last seen a long time ago": "很久以前在线"
+ "last seen a long time ago": "很久以前在线",
+ "{count} files: {percent}%": "{count} 个文件：{percent}%",
+ "Receiving {name}: {percent}%": "正在接收“{name}”：{percent}%",
+ "Sending {name}: {percent}%": "正在发送“{name}”：{percent}%",
+ "Files": "文件"
 }

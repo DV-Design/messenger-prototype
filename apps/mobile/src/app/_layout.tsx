@@ -13,6 +13,7 @@ import { NotificationNavigationBridge } from '../components/NotificationNavigati
 import { UpdateNotice } from '../components/UpdateNotice';
 import { ShareIntentBridge } from '../components/ShareIntentBridge';
 import { ContactJoinBridge } from '../components/ContactJoinBridge';
+import { TransferKeeperBridge } from '../components/TransferKeeperBridge';
 import { useMessenger } from '../runtime';
 import { pruneMediaCache } from '../attachments';
 import { pruneCircleThumbnails } from '../circle-thumbnail';
@@ -31,7 +32,7 @@ export default function RootLayout() {
         <Stack.Screen name="permissions" options={{ presentation: 'modal' }} />
         <Stack.Screen name="share" options={{ presentation: 'modal' }} />
         <Stack.Screen name="requests" />
-      </Stack></NowPlayingLayout></LiveLocationBarLayout></CallBarLayout><PermissionSetupGate /><PushBridge /><NotificationNavigationBridge /><ShareIntentBridge /><ContactJoinBridge /><UpdateNotice /><CallOverlay />
+      </Stack></NowPlayingLayout></LiveLocationBarLayout></CallBarLayout><PermissionSetupGate /><PushBridge /><NotificationNavigationBridge /><ShareIntentBridge /><ContactJoinBridge /><TransferKeeperBridge /><UpdateNotice /><CallOverlay />
     </>}
   </SafeAreaProvider>;
 }

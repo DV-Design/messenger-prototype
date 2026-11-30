@@ -855,5 +855,9 @@
  "Report spam": "স্প্যাম রিপোর্ট করুন",
  "Report {name} as spam and block them? What they sent is deleted.": "{name}-কে স্প্যাম হিসেবে রিপোর্ট করে ব্লক করবেন? যা পাঠানো হয়েছে তা মুছে যাবে।",
  "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "এখন আপনি নতুন চ্যাট শুরু করতে পারবেন না: এক দিনে খুব বেশি নতুন মানুষ, অথবা আপনার বার্তাগুলো স্প্যাম হিসেবে রিপোর্ট করা হয়েছে। যাদের পরিচিতিতে আপনি আছেন, তাদের এখনও লিখতে পারবেন।",
- "last seen a long time ago": "অনেক আগে দেখা গেছে"
+ "last seen a long time ago": "অনেক আগে দেখা গেছে",
+ "{count} files: {percent}%": "{count}টি ফাইল: {percent}%",
+ "Receiving {name}: {percent}%": "“{name}” গ্রহণ করা হচ্ছে: {percent}%",
+ "Sending {name}: {percent}%": "“{name}” পাঠানো হচ্ছে: {percent}%",
+ "Files": "ফাইল"
 }

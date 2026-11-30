@@ -855,5 +855,9 @@
  "Report spam": "Raportează spam",
  "Report {name} as spam and block them? What they sent is deleted.": "Raportezi pe {name} ca spam și îl blochezi? Ce a trimis va fi șters.",
  "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "Acum nu poți începe conversații noi: prea multe persoane noi într-o zi sau mesajele tale au fost raportate ca spam. Poți scrie în continuare celor care te au în contacte.",
- "last seen a long time ago": "văzut cu mult timp în urmă"
+ "last seen a long time ago": "văzut cu mult timp în urmă",
+ "{count} files: {percent}%": "{count} fișiere: {percent}%",
+ "Receiving {name}: {percent}%": "Se primește „{name}”: {percent}%",
+ "Sending {name}: {percent}%": "Se trimite „{name}”: {percent}%",
+ "Files": "Fișiere"
 }

@@ -855,5 +855,9 @@
  "Report spam": "檢舉垃圾訊息",
  "Report {name} as spam and block them? What they sent is deleted.": "將 {name} 檢舉為垃圾訊息並封鎖？對方傳送的內容將被刪除。",
  "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "你暫時無法開始新的聊天：一天內新聯絡的人過多，或你的訊息被檢舉為垃圾訊息。你仍可以傳訊息給聯絡人中有你的人。",
- "last seen a long time ago": "很久以前上線"
+ "last seen a long time ago": "很久以前上線",
+ "{count} files: {percent}%": "{count} 個檔案：{percent}%",
+ "Receiving {name}: {percent}%": "正在接收「{name}」：{percent}%",
+ "Sending {name}: {percent}%": "正在傳送「{name}」：{percent}%",
+ "Files": "檔案"
 }

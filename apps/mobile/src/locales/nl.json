@@ -855,5 +855,9 @@
  "Report spam": "Spam melden",
  "Report {name} as spam and block them? What they sent is deleted.": "{name} als spam melden en blokkeren? Wat diegene stuurde, wordt verwijderd.",
  "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "Je kunt nu geen nieuwe chats beginnen: te veel nieuwe mensen op één dag, of je berichten zijn als spam gemeld. Je kunt nog steeds schrijven naar wie jou in zijn contacten heeft.",
- "last seen a long time ago": "lang geleden gezien"
+ "last seen a long time ago": "lang geleden gezien",
+ "{count} files: {percent}%": "{count} bestanden: {percent}%",
+ "Receiving {name}: {percent}%": "‘{name}’ ontvangen: {percent}%",
+ "Sending {name}: {percent}%": "‘{name}’ verzenden: {percent}%",
+ "Files": "Bestanden"
 }

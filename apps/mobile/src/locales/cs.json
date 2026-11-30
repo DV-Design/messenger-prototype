@@ -855,5 +855,9 @@
  "Report spam": "Nahlásit spam",
  "Report {name} as spam and block them? What they sent is deleted.": "Nahlásit {name} jako spam a zablokovat? Co poslal(a), bude smazáno.",
  "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "Teď nemůžete zakládat nové chaty: příliš mnoho nových lidí za den nebo byly vaše zprávy nahlášeny jako spam. Psát těm, kdo vás mají v kontaktech, můžete dál.",
- "last seen a long time ago": "naposledy viděn(a) před dlouhou dobou"
+ "last seen a long time ago": "naposledy viděn(a) před dlouhou dobou",
+ "{count} files: {percent}%": "Soubory: {count} — {percent} %",
+ "Receiving {name}: {percent}%": "Přijímání „{name}“: {percent} %",
+ "Sending {name}: {percent}%": "Odesílání „{name}“: {percent} %",
+ "Files": "Soubory"
 }

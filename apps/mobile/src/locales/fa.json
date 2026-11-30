@@ -855,5 +855,9 @@
  "Report spam": "گزارش هرزنامه",
  "Report {name} as spam and block them? What they sent is deleted.": "{name} را به‌عنوان هرزنامه گزارش و مسدود کنید؟ آنچه فرستاده حذف می‌شود.",
  "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "اکنون نمی‌توانید گفت‌وگوی تازه شروع کنید: تعداد افراد تازه در یک روز زیاد است یا پیام‌های شما به‌عنوان هرزنامه گزارش شده‌اند. همچنان می‌توانید به کسانی بنویسید که شما را در مخاطبانشان دارند.",
- "last seen a long time ago": "مدت‌ها پیش دیده شده"
+ "last seen a long time ago": "مدت‌ها پیش دیده شده",
+ "{count} files: {percent}%": "{count} فایل: {percent}٪",
+ "Receiving {name}: {percent}%": "در حال دریافت «{name}»: {percent}٪",
+ "Sending {name}: {percent}%": "در حال ارسال «{name}»: {percent}٪",
+ "Files": "فایل‌ها"
 }

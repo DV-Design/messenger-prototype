@@ -855,5 +855,9 @@
  "Report spam": "Laporkan spam",
  "Report {name} as spam and block them? What they sent is deleted.": "Laporkan {name} sebagai spam dan sekat? Apa yang dihantar akan dipadam.",
  "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "Anda tidak boleh memulakan sembang baharu sekarang: terlalu ramai orang baharu dalam sehari, atau mesej anda dilaporkan sebagai spam. Anda masih boleh menulis kepada mereka yang menyimpan anda dalam kenalan.",
- "last seen a long time ago": "dilihat lama dahulu"
+ "last seen a long time ago": "dilihat lama dahulu",
+ "{count} files: {percent}%": "{count} fail: {percent}%",
+ "Receiving {name}: {percent}%": "Menerima “{name}”: {percent}%",
+ "Sending {name}: {percent}%": "Menghantar “{name}”: {percent}%",
+ "Files": "Fail"
 }

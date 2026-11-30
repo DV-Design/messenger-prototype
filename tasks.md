@@ -1,3 +1,33 @@
+# 1.0.54 / code69 — blocks and spam limits as in Telegram, large files in the background (2026-11-30)
+
+- [X] msg-218, as in Telegram. Blocks are kept on the server too (`blocks` frame after `blocksV1`): a blocked
+  sender's mailbox items are accepted and dropped (they see "sent", never "delivered"), their connection requests go
+  nowhere, and they see the blocker as "last seen a long time ago" (new text for an unknown last seen). Contacts come
+  from the watch list the apps already send. Writing to someone who does not have you in contacts is a new chat:
+  50 a day, 10 on an account's first day, none while 3 different people reported it for spam or harassment in 30
+  days; chats already started and people who have you in contacts are never limited; recipients whose contacts the
+  server has not seen yet are not counted. Message requests: "Report spam" (report + block, confirmation). A chat
+  shows why a new chat could not start. Server tests (policy, end to end: blocked messages never arrive, presence
+  hidden, three reports stop new chats and the stranger sees no request)
+  → Artifacts: [contact-policy.ts](apps/server/src/contact-policy.ts), [contact-policy.test.ts](apps/server/test/contact-policy.test.ts), [requests.tsx](apps/mobile/src/app/requests.tsx)
+- [X] msg-2we: a large file keeps moving with the screen off or another app in front. Android 14+: a user-initiated
+  data transfer job (Google's replacement for data-sync services, no Play declaration; it can only start while the
+  app is on screen); older Android: a plain foreground service. Both show "Sending/Receiving <name>: N%" and stop
+  when no bytes moved for 25 s, so a file waiting for the other phone never holds the phone awake
+  → Artifacts: [plugins/transfer](apps/mobile/plugins/transfer), [TransferKeeperBridge.tsx](apps/mobile/src/components/TransferKeeperBridge.tsx), [transfer-keeper-model.ts](apps/mobile/src/transfer-keeper-model.ts)
+- [X] msg-dlz: files left without a record (a crash between saving a file and its record) are deleted on the next
+  start, before anything else writes (core test)
+- [X] Tests: core 323, server 171, mobile 299; typecheck clean; lint: only the old warnings
+- [X] `artifacts/LastCall-1.0.54-store.aab` 62563534 bytes, sha256 `58374ef199ec01346c2ea0df84254a4152b4f2f05bb9ff221aa1c6292e710248`;
+  the manifest has the transfer job and service and RUN_USER_INITIATED_JOBS; emulator: starts, onboarding, no JS
+  errors (no account there, so blocks and transfers were not tried)
+- [ ] Deploy the server to Italy and the Mac standby before publishing: 1.0.54 asks for `blocksV1`, and an older
+  server refuses that services request (the app then also drops delivery and mailbox flags for the session)
+- [ ] On phones: block → the other side sees "long ago" and their messages never arrive; Report spam; a large file
+  keeps going with the screen off (Android 14+ and older)
+- [ ] Owner's decision: encrypt files under 100 MB on the phone (reverses the 2026-11-24 decision "encrypted on the
+  way only") and warn above 100 MB, or keep as is
+
 # Russian data failover, as the owner described it (2026-11-29)
 
 Owner: Italy primary, the Mac standby; Russian data lives in Russia with encrypted copies in Italy; Russia down →

@@ -855,5 +855,9 @@
  "Report spam": "Спам",
  "Report {name} as spam and block them? What they sent is deleted.": "{name} туралы спам деп шағымданып, бұғаттау керек пе? Жібергендері жойылады.",
  "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "Қазір жаңа чат бастай алмайсыз: бір тәулікте жаңа адамдар тым көп немесе хабарларыңызға спам деп шағымданды. Сізді контактілеріне қосқандарға жаза бересіз.",
- "last seen a long time ago": "көптен бері кірмеген"
+ "last seen a long time ago": "көптен бері кірмеген",
+ "{count} files: {percent}%": "Файлдар: {count} — {percent}%",
+ "Receiving {name}: {percent}%": "«{name}» алынуда: {percent}%",
+ "Sending {name}: {percent}%": "«{name}» жіберілуде: {percent}%",
+ "Files": "Файлдар"
 }

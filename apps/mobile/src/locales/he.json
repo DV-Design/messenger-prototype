@@ -855,5 +855,9 @@
  "Report spam": "דיווח על ספאם",
  "Report {name} as spam and block them? What they sent is deleted.": "לדווח על {name} כספאם ולחסום? מה שנשלח יימחק.",
  "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "כרגע אי אפשר להתחיל צ׳אטים חדשים: יותר מדי אנשים חדשים ביום אחד, או שדווח על ההודעות שלך כספאם. עדיין אפשר לכתוב למי שנמצא אצלם באנשי הקשר.",
- "last seen a long time ago": "נראה לפני הרבה זמן"
+ "last seen a long time ago": "נראה לפני הרבה זמן",
+ "{count} files: {percent}%": "{count} קבצים: {percent}%",
+ "Receiving {name}: {percent}%": "מקבל את „{name}”: {percent}%",
+ "Sending {name}: {percent}%": "שולח את „{name}”: {percent}%",
+ "Files": "קבצים"
 }

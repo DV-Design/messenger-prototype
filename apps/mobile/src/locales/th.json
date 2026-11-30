@@ -855,5 +855,9 @@
  "Report spam": "รายงานสแปม",
  "Report {name} as spam and block them? What they sent is deleted.": "รายงาน {name} ว่าเป็นสแปมและบล็อกหรือไม่ สิ่งที่ส่งมาจะถูกลบ",
  "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "ตอนนี้คุณเริ่มแชทใหม่ไม่ได้: มีคนใหม่มากเกินไปในหนึ่งวัน หรือข้อความของคุณถูกรายงานว่าเป็นสแปม คุณยังเขียนถึงคนที่มีคุณอยู่ในรายชื่อติดต่อได้",
- "last seen a long time ago": "ใช้งานล่าสุดนานแล้ว"
+ "last seen a long time ago": "ใช้งานล่าสุดนานแล้ว",
+ "{count} files: {percent}%": "{count} ไฟล์: {percent}%",
+ "Receiving {name}: {percent}%": "กำลังรับ “{name}”: {percent}%",
+ "Sending {name}: {percent}%": "กำลังส่ง “{name}”: {percent}%",
+ "Files": "ไฟล์"
 }

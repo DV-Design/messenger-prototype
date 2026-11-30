@@ -855,5 +855,9 @@
  "Report spam": "Αναφορά spam",
  "Report {name} as spam and block them? What they sent is deleted.": "Αναφορά του/της {name} ως spam και αποκλεισμός; Όσα έστειλε θα διαγραφούν.",
  "You cannot start new chats right now: too many new people in a day, or people reported your messages as spam. You can still write to those who have you in their contacts.": "Αυτή τη στιγμή δεν μπορείτε να ξεκινήσετε νέες συνομιλίες: πάρα πολλά νέα άτομα σε μία ημέρα ή τα μηνύματά σας αναφέρθηκαν ως spam. Μπορείτε ακόμη να γράφετε σε όσους σας έχουν στις επαφές τους.",
- "last seen a long time ago": "εθεάθη πριν από πολύ καιρό"
+ "last seen a long time ago": "εθεάθη πριν από πολύ καιρό",
+ "{count} files: {percent}%": "{count} αρχεία: {percent}%",
+ "Receiving {name}: {percent}%": "Λήψη «{name}»: {percent}%",
+ "Sending {name}: {percent}%": "Αποστολή «{name}»: {percent}%",
+ "Files": "Αρχεία"
 }
