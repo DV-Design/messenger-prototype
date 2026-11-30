@@ -28,7 +28,9 @@
   keeps going with the screen off (Android 14+ and older)
 - [X] Owner, 2026-11-30: files are not encrypted on the phone (the 2026-11-24 decision stands; all files, any size, are
   encrypted on the way). msg-11x closed as not wanted
-- [ ] Publish 1.0.54 (needs the owner's yes)
+- [X] 2026-11-30, owner's "Выкатывай": bundle 69 uploaded (closed), open and production (100 %) from the library;
+  internal published; closed, open and production sent to Google review (replacing 1.0.53 in review). Devices
+  unchanged (9 014 phones, 4 723 tablets)
 
 # Russian data failover, as the owner described it (2026-11-29)
 
