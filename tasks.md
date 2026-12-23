@@ -18,9 +18,14 @@
   16, 18 and 25 s, the call went on each time; keyboard open before an outgoing video call, an answered voice call,
   a camera turned on during it, and back from picture-in-picture: it stayed closed
 - [ ] The emulator has no earpiece, so the switch from earpiece to speaker was checked only by unit tests: try on a phone
-- [ ] Servers (owner's yes needed): the relay line in Italy and on the Mac, the 45 s in the server, restart of the watchdog;
-  then a forced-relay call to prove it
-- [ ] Store bundle and release (owner's yes needed)
+- [X] Owner's "1" (servers and all tracks), 2026-12-23: relay line fixed in Italy (`/etc/turnserver.conf`, copy
+  `.before-20261223`) and on the Mac, both restarted; server rebuilt in Italy (old image `lastcall-server:before-1.0.56`) and
+  for the stopped Mac standby; watchdog restarted. Proof: relay-only WebRTC in Chrome passes data over UDP, TCP and TLS on
+  both relays and between them; on the live server a dropped peer came back as itself after 20 s
+- [X] `artifacts/LastCall-1.0.56-store.aab` 62577244 bytes, sha256 `fc8d3092a4ea64c328d94e470c8e01bd9ae3cc7f3fc7713539f9f086fec06514`;
+  emulator: starts, sign-up screens, no JS errors (calls were tried on a test build of the same code)
+- [X] Bundle 71: internal published; closed, open and production (100 %) sent to Google review. No device lost (9 125
+  phones, 4 819 tablets)
   → Artifacts: [session.ts](packages/core/src/session.ts), [network.test.ts](packages/core/src/network.test.ts), [call-audio-model.ts](apps/mobile/src/call-audio-model.ts), [CallOverlay.tsx](apps/mobile/src/components/CallOverlay.tsx), [public-turnserver.conf](infra/coturn/public-turnserver.conf), [start_native_turn.py](infra/native-turn/start_native_turn.py), [watchdog.sh](infra/failover/watchdog.sh)
 
 # 1.0.55 / code70 — calls: picture-in-picture, late camera, permissions, phone-like incoming screen (2026-12-23)
