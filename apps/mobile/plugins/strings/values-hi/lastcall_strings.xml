@@ -17,8 +17,7 @@
   <string name="lastcall_call_incoming_desc">LastCall इनकमिंग कॉल</string>
   <string name="lastcall_call_incoming_text">इनकमिंग कॉल · %1$s</string>
   <string name="lastcall_call_incoming_label">LastCall · इनकमिंग कॉल</string>
-  <string name="lastcall_call_video_hint">जवाब देने के बाद वीडियो शुरू होगा</string>
-  <string name="lastcall_call_audio_hint">माइक्रोफ़ोन सिर्फ़ जवाब देने के बाद चालू होता है</string>
+  <string name="lastcall_call_incoming_video_label">LastCall · इनकमिंग वीडियो कॉल</string>
   <string name="lastcall_decline">अस्वीकार करें</string>
   <string name="lastcall_answer">जवाब दें</string>
   <string name="lastcall_connecting">कनेक्ट हो रहा है…</string>

@@ -17,8 +17,7 @@
   <string name="lastcall_call_incoming_desc">Cuộc gọi đến LastCall</string>
   <string name="lastcall_call_incoming_text">Cuộc gọi đến · %1$s</string>
   <string name="lastcall_call_incoming_label">LastCall · cuộc gọi đến</string>
-  <string name="lastcall_call_video_hint">Video bắt đầu sau khi bạn trả lời</string>
-  <string name="lastcall_call_audio_hint">Micrô chỉ bật sau khi bạn trả lời</string>
+  <string name="lastcall_call_incoming_video_label">LastCall · cuộc gọi video đến</string>
   <string name="lastcall_decline">Từ chối</string>
   <string name="lastcall_answer">Trả lời</string>
   <string name="lastcall_connecting">Đang kết nối…</string>

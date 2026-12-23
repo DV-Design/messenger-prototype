@@ -17,8 +17,7 @@
   <string name="lastcall_call_incoming_desc">Εισερχόμενες κλήσεις LastCall</string>
   <string name="lastcall_call_incoming_text">Εισερχόμενη κλήση · %1$s</string>
   <string name="lastcall_call_incoming_label">LastCall · εισερχόμενη κλήση</string>
-  <string name="lastcall_call_video_hint">Το βίντεο ξεκινά αφού απαντήσετε</string>
-  <string name="lastcall_call_audio_hint">Το μικρόφωνο ενεργοποιείται μόνο αφού απαντήσετε</string>
+  <string name="lastcall_call_incoming_video_label">LastCall · εισερχόμενη βιντεοκλήση</string>
   <string name="lastcall_decline">Απόρριψη</string>
   <string name="lastcall_answer">Απάντηση</string>
   <string name="lastcall_connecting">Σύνδεση…</string>

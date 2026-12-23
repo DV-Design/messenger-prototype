@@ -17,8 +17,7 @@
   <string name="lastcall_call_incoming_desc">Příchozí hovory LastCall</string>
   <string name="lastcall_call_incoming_text">Příchozí hovor · %1$s</string>
   <string name="lastcall_call_incoming_label">LastCall · příchozí hovor</string>
-  <string name="lastcall_call_video_hint">Video se spustí po přijetí hovoru</string>
-  <string name="lastcall_call_audio_hint">Mikrofon se zapne až po přijetí hovoru</string>
+  <string name="lastcall_call_incoming_video_label">LastCall · příchozí videohovor</string>
   <string name="lastcall_decline">Odmítnout</string>
   <string name="lastcall_answer">Přijmout</string>
   <string name="lastcall_connecting">Připojování…</string>

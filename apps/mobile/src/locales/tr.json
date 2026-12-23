@@ -859,5 +859,7 @@
  "{count} files: {percent}%": "{count} dosya: %{percent}",
  "Receiving {name}: {percent}%": "“{name}” alınıyor: %{percent}",
  "Sending {name}: {percent}%": "“{name}” gönderiliyor: %{percent}",
- "Files": "Dosyalar"
+ "Files": "Dosyalar",
+ "{name} cannot hear you: allow LastCall to use the microphone.": "{name} sizi duyamıyor: LastCall’un mikrofonu kullanmasına izin verin.",
+ "{name} cannot see you: allow LastCall to use the camera.": "{name} sizi göremiyor: LastCall’un kamerayı kullanmasına izin verin."
 }

@@ -859,5 +859,7 @@
  "{count} files: {percent}%": "{count} fail: {percent}%",
  "Receiving {name}: {percent}%": "Menerima “{name}”: {percent}%",
  "Sending {name}: {percent}%": "Menghantar “{name}”: {percent}%",
- "Files": "Fail"
+ "Files": "Fail",
+ "{name} cannot hear you: allow LastCall to use the microphone.": "{name} tidak dapat mendengar anda: benarkan LastCall menggunakan mikrofon.",
+ "{name} cannot see you: allow LastCall to use the camera.": "{name} tidak dapat melihat anda: benarkan LastCall menggunakan kamera."
 }

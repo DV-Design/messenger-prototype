@@ -17,8 +17,7 @@
   <string name="lastcall_call_incoming_desc">Eingehende LastCall-Anrufe</string>
   <string name="lastcall_call_incoming_text">Eingehender Anruf · %1$s</string>
   <string name="lastcall_call_incoming_label">LastCall · eingehender Anruf</string>
-  <string name="lastcall_call_video_hint">Video startet, nachdem du angenommen hast</string>
-  <string name="lastcall_call_audio_hint">Das Mikrofon wird erst eingeschaltet, wenn du annimmst</string>
+  <string name="lastcall_call_incoming_video_label">LastCall · eingehender Videoanruf</string>
   <string name="lastcall_decline">Ablehnen</string>
   <string name="lastcall_answer">Annehmen</string>
   <string name="lastcall_connecting">Verbinden…</string>

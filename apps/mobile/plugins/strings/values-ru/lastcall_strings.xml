@@ -17,8 +17,7 @@
   <string name="lastcall_call_incoming_desc">Входящие звонки LastCall</string>
   <string name="lastcall_call_incoming_text">Входящий звонок · %1$s</string>
   <string name="lastcall_call_incoming_label">LastCall · входящий звонок</string>
-  <string name="lastcall_call_video_hint">Видеозвонок начнётся после ответа</string>
-  <string name="lastcall_call_audio_hint">Микрофон включится только после ответа</string>
+  <string name="lastcall_call_incoming_video_label">LastCall · входящий видеозвонок</string>
   <string name="lastcall_decline">Отклонить</string>
   <string name="lastcall_answer">Принять</string>
   <string name="lastcall_connecting">Подключаем…</string>

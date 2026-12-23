@@ -859,5 +859,7 @@
  "{count} files: {percent}%": "Файлов: {count} — {percent}%",
  "Receiving {name}: {percent}%": "Получение «{name}»: {percent}%",
  "Sending {name}: {percent}%": "Отправка «{name}»: {percent}%",
- "Files": "Файлы"
+ "Files": "Файлы",
+ "{name} cannot hear you: allow LastCall to use the microphone.": "{name} вас не слышит: разрешите LastCall доступ к микрофону.",
+ "{name} cannot see you: allow LastCall to use the camera.": "{name} вас не видит: разрешите LastCall доступ к камере."
 }

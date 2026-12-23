@@ -17,8 +17,7 @@
   <string name="lastcall_call_incoming_desc">Appels entrants LastCall</string>
   <string name="lastcall_call_incoming_text">Appel entrant · %1$s</string>
   <string name="lastcall_call_incoming_label">LastCall · appel entrant</string>
-  <string name="lastcall_call_video_hint">La vidéo démarre après votre réponse</string>
-  <string name="lastcall_call_audio_hint">Le micro n\'est activé qu\'après votre réponse</string>
+  <string name="lastcall_call_incoming_video_label">LastCall · appel vidéo entrant</string>
   <string name="lastcall_decline">Refuser</string>
   <string name="lastcall_answer">Répondre</string>
   <string name="lastcall_connecting">Connexion…</string>

@@ -859,5 +859,7 @@
  "{count} files: {percent}%": "{count} 個檔案：{percent}%",
  "Receiving {name}: {percent}%": "正在接收「{name}」：{percent}%",
  "Sending {name}: {percent}%": "正在傳送「{name}」：{percent}%",
- "Files": "檔案"
+ "Files": "檔案",
+ "{name} cannot hear you: allow LastCall to use the microphone.": "{name} 聽不到你：請允許 LastCall 使用麥克風。",
+ "{name} cannot see you: allow LastCall to use the camera.": "{name} 看不到你：請允許 LastCall 使用相機。"
 }

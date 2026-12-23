@@ -17,8 +17,7 @@
   <string name="lastcall_call_incoming_desc">LastCall 수신 전화</string>
   <string name="lastcall_call_incoming_text">수신 전화 · %1$s</string>
   <string name="lastcall_call_incoming_label">LastCall · 수신 전화</string>
-  <string name="lastcall_call_video_hint">전화를 받으면 영상이 시작됩니다</string>
-  <string name="lastcall_call_audio_hint">마이크는 전화를 받은 후에만 켜집니다</string>
+  <string name="lastcall_call_incoming_video_label">LastCall · 영상 통화 수신</string>
   <string name="lastcall_decline">거절</string>
   <string name="lastcall_answer">받기</string>
   <string name="lastcall_connecting">연결 중…</string>

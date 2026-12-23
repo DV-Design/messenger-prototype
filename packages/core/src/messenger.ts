@@ -1212,12 +1212,13 @@ export class MessengerClient {
     try{return await Promise.race([work,new Promise<never>((_resolve,reject)=>{timer=setTimeout(()=>reject(new Error('Call invitation expired')),Math.max(0,call.expiresAt-Date.now()));abort=()=>reject(signal?.reason??new Error('Call wake cancelled'));if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});})]);}
     finally{clearTimeout(timer);if(abort)signal?.removeEventListener('abort',abort);}
   }
-  async acceptCall():Promise<void>{
-    const incoming=this.pendingIncoming;if(!incoming){const active=this.getSnapshot().activeCall;if(!active||active.session.callState!=='incoming')throw new Error('No incoming call');await this.pairs.get(active.peerId)!.session.acceptCall();return;}
+  /** `media`: what the phone may open now; see PeerSession.acceptCall. */
+  async acceptCall(media?:{audio:boolean;video:boolean}):Promise<void>{
+    const incoming=this.pendingIncoming;if(!incoming){const active=this.getSnapshot().activeCall;if(!active||active.session.callState!=='incoming')throw new Error('No incoming call');await this.pairs.get(active.peerId)!.session.acceptCall(media);return;}
     if(incoming.state==='accepted')throw new Error('Call answer is already pending');incoming.state='accepted';this.emit();
     return this.track((async()=>{
       try{const state=await this.beforeCallDeadline(incoming,this.callAction(incoming,'accept'));if(!state||state.state!=='accepted'||state.serverEpoch!==incoming.serverEpoch||state.callId!==incoming.callId||state.callerId!==incoming.callerId||state.calleeId!==this.options.identity.userId||state.issuedAt!==incoming.issuedAt||state.expiresAt!==incoming.expiresAt)throw new Error('Call answer is no longer current');
-        while(this.pendingIncoming===incoming&&Date.now()<incoming.expiresAt&&!this.closing){const session=this.pairs.get(incoming.callerId)?.session,snapshot=session?.getSnapshot();if(snapshot?.callId===incoming.callId&&snapshot.callState==='incoming'&&snapshot.callVideo===incoming.video&&snapshot.callExpiresAt===incoming.expiresAt){await this.beforeCallDeadline(incoming,session!.acceptCall());if(this.pendingIncoming===incoming){clearTimeout(this.incomingExpiry);this.incomingExpiry=undefined;this.pendingIncoming=undefined;this.emit();}return;}await new Promise<void>(resolve=>setTimeout(resolve,100));}
+        while(this.pendingIncoming===incoming&&Date.now()<incoming.expiresAt&&!this.closing){const session=this.pairs.get(incoming.callerId)?.session,snapshot=session?.getSnapshot();if(snapshot?.callId===incoming.callId&&snapshot.callState==='incoming'&&snapshot.callVideo===incoming.video&&snapshot.callExpiresAt===incoming.expiresAt){await this.beforeCallDeadline(incoming,session!.acceptCall(media));if(this.pendingIncoming===incoming){clearTimeout(this.incomingExpiry);this.incomingExpiry=undefined;this.pendingIncoming=undefined;this.emit();}return;}await new Promise<void>(resolve=>setTimeout(resolve,100));}
         throw new Error('Call connection expired or was cancelled');
       }catch(error){if(this.pendingIncoming===incoming)this.clearPendingIncoming(true);throw error;}
     })());
@@ -1229,6 +1230,8 @@ export class MessengerClient {
   }
   setMuted(muted:boolean):void{const active=this.getSnapshot().activeCall;if(active)this.pairs.get(active.peerId)?.session.setMuted(muted);}
   /** Turns the camera on or off in the active call (audio to video and back). */
+  /** Adds the microphone (and camera) to a call answered without them. */
+  async openCallMedia(video=false):Promise<void>{const active=this.getSnapshot().activeCall;const session=active&&this.pairs.get(active.peerId)?.session;if(!session)throw new Error('No active call');await session.openCallMedia(video);}
   async setCallVideo(on:boolean):Promise<void>{const active=this.getSnapshot().activeCall;if(!active)throw new Error('No active call');const session=this.pairs.get(active.peerId)?.session;if(!session)throw new Error('No active call');await session.setVideo(on);}
   /** Called only by a foreground, focused chat; notification previews never call this. */
   markRead(conversationId:string):Promise<void>{if(this.closing)return Promise.resolve();return this.serial(async()=>{

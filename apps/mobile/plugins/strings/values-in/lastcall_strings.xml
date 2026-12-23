@@ -17,8 +17,7 @@
   <string name="lastcall_call_incoming_desc">Panggilan masuk LastCall</string>
   <string name="lastcall_call_incoming_text">Panggilan masuk · %1$s</string>
   <string name="lastcall_call_incoming_label">LastCall · panggilan masuk</string>
-  <string name="lastcall_call_video_hint">Video dimulai setelah Anda menjawab</string>
-  <string name="lastcall_call_audio_hint">Mikrofon baru diaktifkan setelah Anda menjawab</string>
+  <string name="lastcall_call_incoming_video_label">LastCall · panggilan video masuk</string>
   <string name="lastcall_decline">Tolak</string>
   <string name="lastcall_answer">Jawab</string>
   <string name="lastcall_connecting">Menghubungkan…</string>

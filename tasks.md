@@ -1,3 +1,34 @@
+# 1.0.55 / code70 — calls: picture-in-picture, late camera, permissions, phone-like incoming screen (2026-12-23)
+
+- [X] Owner: when the other side turned its camera on during a call the screen was sometimes black. Cause: a camera that
+  joins an ongoing call arrives without a stream when a video transceiver is reused (this side already had video, or
+  the camera was switched off and on). Core added such a track to the stream that came from the peer, and
+  react-native-webrtc ignores that (`mediaStreamAddTrack` knows only local streams), while the video view looks for its
+  track once per stream. Core now builds a new stream with the live track (core test, fails on the old code). Until the
+  first frame the caller's circle is shown instead of black
+- [X] Owner: picture-in-picture must work when only one side has its camera on. It was armed only by the other side's
+  video; now by any camera of the call. A call that began as a voice call was drawn in a Modal, which the system window
+  cannot show: once a call has had video it is drawn in the main activity. With only your own camera the window shows
+  it, marked "You"; if both cameras go off the window stays and shows the caller's circle
+- [X] Owner: an incoming call must not drop without microphone or camera access. The call is answered at once with what
+  is allowed (`acceptCall(media)`), the other side is heard, and the call screen asks for access (after unlocking, as
+  Android hides its question behind the lock screen); once allowed the microphone and camera join the call
+  (`openCallMedia`). Refused: the call goes on with a notice and a button (Allow, or the phone settings), and access
+  given in the settings is picked up on return. A busy camera no longer ends a call either. The call service declares
+  only the types that are allowed and is updated during the call
+- [X] Owner: the incoming call screen like a phone's (as in Telegram): the caller's circle with breathing rings, the name,
+  round Decline and Answer buttons at the bottom, on the lock screen (native) and in the app; calls in the app got the
+  same background and buttons
+- [X] Found on the way: React Native applies no screen changes while its activity is paused, and it is paused in the
+  system window, so a camera turned on or off meanwhile did not show there. Drawing now goes on in the window
+- [X] Tests: core 328, server 171, mobile 305; typecheck clean; lint: only the old warnings. Android 16 emulator against
+  a local server, the other side real core in Chrome with a test camera: video call answered without any access, then
+  allowed (service types phone, microphone, camera); locked phone answered, PIN, microphone refused, call went on,
+  allowed in the settings and heard; own camera first, then the other side's (the black screen case) shows at once;
+  camera off and on; window with only your own, only the other side's and no camera; decline; hang-up
+- [ ] On phones: the same on the owner's phone and an older Android (below 12 the window opens another way)
+  → Artifacts: [session.ts](packages/core/src/session.ts), [call-media.test.ts](packages/core/src/call-media.test.ts), [CallOverlay.tsx](apps/mobile/src/components/CallOverlay.tsx), [CallPieces.tsx](apps/mobile/src/components/CallPieces.tsx), [call-access.ts](apps/mobile/src/call-access.ts), [LastCallCallActivity.java](apps/mobile/plugins/calls/LastCallCallActivity.java), [LastCallAudioService.java](apps/mobile/plugins/calls/LastCallAudioService.java)
+
 # 1.0.54 / code69 — blocks and spam limits as in Telegram, large files in the background (2026-11-30)
 
 - [X] msg-218, as in Telegram. Blocks are kept on the server too (`blocks` frame after `blocksV1`): a blocked

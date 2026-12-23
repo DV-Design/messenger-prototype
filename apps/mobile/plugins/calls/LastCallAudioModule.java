@@ -1,5 +1,4 @@
 package dev.messenger.prototype.calls;
-import android.content.pm.PackageManager;
 import com.facebook.react.bridge.*;
 import com.facebook.react.modules.core.DeviceEventManagerModule;
 import java.lang.ref.WeakReference;
@@ -49,8 +48,8 @@ public final class LastCallAudioModule extends ReactContextBaseJavaModule {
     try { result.resolve(LastCallCallUiService.prepareAccount(getReactApplicationContext())); }
     catch (Exception error) { result.reject("CALL_ACCOUNT_UNAVAILABLE", "LastCall phone account could not be prepared"); }
   }
-  @ReactMethod public void showCallUi(String uuid, String name, boolean video, double expiresAt, Promise result) {
-    boolean shown = LastCallCallUiService.begin(getReactApplicationContext(), uuid, name, video, (long) expiresAt);
+  @ReactMethod public void showCallUi(String uuid, String name, boolean video, String color, double expiresAt, Promise result) {
+    boolean shown = LastCallCallUiService.begin(getReactApplicationContext(), uuid, name, video, color, (long) expiresAt);
     result.resolve(shown);
   }
   @ReactMethod public void dismissCallUi(String uuid) { LastCallCallUiService.stop(getReactApplicationContext(), uuid); }
@@ -80,11 +79,12 @@ public final class LastCallAudioModule extends ReactContextBaseJavaModule {
   @ReactMethod public void openOemCallSettings() { LastCallCallUiService.openOemSettings(getReactApplicationContext()); }
   @ReactMethod public void openCallUiSettings() { LastCallCallUiService.openSettings(getReactApplicationContext()); }
   @ReactMethod public void openFullScreenCallSettings(Promise result) { result.resolve(LastCallCallUiService.openFullScreenSettings(getReactApplicationContext())); }
+  /** Without microphone access the call still starts (the other side is heard); updateCallMedia follows a later grant. */
   @ReactMethod public void start(String id, boolean video, Promise promise) {
-    if (getReactApplicationContext().checkSelfPermission("android.permission.RECORD_AUDIO") != PackageManager.PERMISSION_GRANTED) { promise.reject("CALL_MIC_DENIED", "Microphone permission must be granted in foreground first"); return; }
-    if (video && getReactApplicationContext().checkSelfPermission("android.permission.CAMERA") != PackageManager.PERMISSION_GRANTED) { promise.reject("CALL_CAMERA_DENIED", "Camera permission must be granted in foreground first"); return; }
     LastCallAudioService.begin(getReactApplicationContext(), id, video, promise);
   }
+  /** The microphone was allowed or the camera switched during the call: the service must say what it uses now. */
+  @ReactMethod public void updateCallMedia(String id, boolean video) { LastCallAudioService.update(getReactApplicationContext(), id, video); }
   /** Resolves true once the phone is unlocked (at once when it is not locked), false if the person cancels. */
   @ReactMethod public void unlockForApp(Promise result) {
     android.app.Activity activity = getCurrentActivity();

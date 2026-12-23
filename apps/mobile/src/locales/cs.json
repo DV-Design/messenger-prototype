@@ -859,5 +859,7 @@
  "{count} files: {percent}%": "Soubory: {count} — {percent} %",
  "Receiving {name}: {percent}%": "Přijímání „{name}“: {percent} %",
  "Sending {name}: {percent}%": "Odesílání „{name}“: {percent} %",
- "Files": "Soubory"
+ "Files": "Soubory",
+ "{name} cannot hear you: allow LastCall to use the microphone.": "{name} vás neslyší: povolte aplikaci LastCall přístup k mikrofonu.",
+ "{name} cannot see you: allow LastCall to use the camera.": "{name} vás nevidí: povolte aplikaci LastCall přístup k fotoaparátu."
 }

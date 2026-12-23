@@ -859,5 +859,7 @@
  "{count} files: {percent}%": "{count} αρχεία: {percent}%",
  "Receiving {name}: {percent}%": "Λήψη «{name}»: {percent}%",
  "Sending {name}: {percent}%": "Αποστολή «{name}»: {percent}%",
- "Files": "Αρχεία"
+ "Files": "Αρχεία",
+ "{name} cannot hear you: allow LastCall to use the microphone.": "{name}: δεν σας ακούει. Επιτρέψτε στο LastCall να χρησιμοποιεί το μικρόφωνο.",
+ "{name} cannot see you: allow LastCall to use the camera.": "{name}: δεν σας βλέπει. Επιτρέψτε στο LastCall να χρησιμοποιεί την κάμερα."
 }

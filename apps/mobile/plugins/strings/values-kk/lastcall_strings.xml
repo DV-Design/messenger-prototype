@@ -17,8 +17,7 @@
   <string name="lastcall_call_incoming_desc">LastCall кіріс қоңыраулары</string>
   <string name="lastcall_call_incoming_text">Кіріс қоңырау · %1$s</string>
   <string name="lastcall_call_incoming_label">LastCall · кіріс қоңырау</string>
-  <string name="lastcall_call_video_hint">Бейне жауап бергеннен кейін басталады</string>
-  <string name="lastcall_call_audio_hint">Микрофон тек жауап бергеннен кейін қосылады</string>
+  <string name="lastcall_call_incoming_video_label">LastCall · кіріс бейне қоңырау</string>
   <string name="lastcall_decline">Қабылдамау</string>
   <string name="lastcall_answer">Жауап беру</string>
   <string name="lastcall_connecting">Қосылуда…</string>

@@ -17,8 +17,7 @@
   <string name="lastcall_call_incoming_desc">สายเรียกเข้า LastCall</string>
   <string name="lastcall_call_incoming_text">สายเรียกเข้า · %1$s</string>
   <string name="lastcall_call_incoming_label">LastCall · สายเรียกเข้า</string>
-  <string name="lastcall_call_video_hint">วิดีโอจะเริ่มหลังคุณรับสาย</string>
-  <string name="lastcall_call_audio_hint">ไมโครโฟนจะเปิดหลังคุณรับสายเท่านั้น</string>
+  <string name="lastcall_call_incoming_video_label">LastCall · วิดีโอคอลเข้า</string>
   <string name="lastcall_decline">ปฏิเสธ</string>
   <string name="lastcall_answer">รับสาย</string>
   <string name="lastcall_connecting">กำลังเชื่อมต่อ…</string>

@@ -859,5 +859,7 @@
  "{count} files: {percent}%": "{count}টি ফাইল: {percent}%",
  "Receiving {name}: {percent}%": "“{name}” গ্রহণ করা হচ্ছে: {percent}%",
  "Sending {name}: {percent}%": "“{name}” পাঠানো হচ্ছে: {percent}%",
- "Files": "ফাইল"
+ "Files": "ফাইল",
+ "{name} cannot hear you: allow LastCall to use the microphone.": "{name} আপনাকে শুনতে পাচ্ছেন না: LastCall-কে মাইক্রোফোন ব্যবহারের অনুমতি দিন।",
+ "{name} cannot see you: allow LastCall to use the camera.": "{name} আপনাকে দেখতে পাচ্ছেন না: LastCall-কে ক্যামেরা ব্যবহারের অনুমতি দিন।"
 }

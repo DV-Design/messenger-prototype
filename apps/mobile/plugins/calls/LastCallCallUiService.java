@@ -71,13 +71,14 @@ public final class LastCallCallUiService extends Service {
     final String uuid;
     final String name;
     final boolean video;
+    final int color;
     final String nonce;
     final long startedAt;
     final long expiresAt;
     final Context context;
     Runnable expiry;
-    Entry(Context app, String value, String caller, boolean hasVideo, String secret, long started, long expiry) {
-      context = app.getApplicationContext(); uuid = value; name = caller; video = hasVideo; nonce = secret; startedAt = started; expiresAt = expiry;
+    Entry(Context app, String value, String caller, boolean hasVideo, int avatar, String secret, long started, long expiry) {
+      context = app.getApplicationContext(); uuid = value; name = caller; video = hasVideo; color = avatar; nonce = secret; startedAt = started; expiresAt = expiry;
     }
   }
 
@@ -94,7 +95,7 @@ public final class LastCallCallUiService extends Service {
     String oem = "";
   }
 
-  static synchronized boolean begin(Context context, String uuid, String name, boolean video, long expiresAt) {
+  static synchronized boolean begin(Context context, String uuid, String name, boolean video, String color, long expiresAt) {
     if (Build.VERSION.SDK_INT < 24 || uuid == null
         || !uuid.matches("[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}")) return false;
     long now = System.currentTimeMillis();
@@ -110,7 +111,7 @@ public final class LastCallCallUiService extends Service {
       LastCallCpuWake.release(ringHold(previous.uuid));
     }
     byte[] secret = new byte[24]; RANDOM.nextBytes(secret);
-    Entry entry = new Entry(context, uuid, name == null || name.isEmpty() ? "LastCall" : name, video, hex(secret), now, deadline);
+    Entry entry = new Entry(context, uuid, name == null || name.isEmpty() ? "LastCall" : name, video, avatarColor(color), hex(secret), now, deadline);
     entry.expiry = () -> expire(entry);
     active = entry;
     handler.postDelayed(entry.expiry, deadline - now);
@@ -128,6 +129,10 @@ public final class LastCallCallUiService extends Service {
       LastCallCallTrace.add(context, "ui-start-failed");
       return false;
     }
+  }
+
+  private static int avatarColor(String value) {
+    try { return android.graphics.Color.parseColor(value); } catch (RuntimeException unknown) { return android.graphics.Color.rgb(91, 158, 141); }
   }
 
   private static void expire(Entry entry) {

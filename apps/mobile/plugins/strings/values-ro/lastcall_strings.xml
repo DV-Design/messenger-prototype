@@ -17,8 +17,7 @@
   <string name="lastcall_call_incoming_desc">Apeluri primite LastCall</string>
   <string name="lastcall_call_incoming_text">Apel primit · %1$s</string>
   <string name="lastcall_call_incoming_label">LastCall · apel primit</string>
-  <string name="lastcall_call_video_hint">Videoclipul pornește după ce răspunzi</string>
-  <string name="lastcall_call_audio_hint">Microfonul este activat doar după ce răspunzi</string>
+  <string name="lastcall_call_incoming_video_label">LastCall · apel video primit</string>
   <string name="lastcall_decline">Respinge</string>
   <string name="lastcall_answer">Răspunde</string>
   <string name="lastcall_connecting">Se conectează…</string>

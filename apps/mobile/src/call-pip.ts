@@ -69,18 +69,21 @@ export function useCallPip(options: {
     };
   }, [callId]);
 
+  const open = snapshot.active || snapshot.transitioning;
   useEffect(() => {
     const native = nativeCallPip();
     const current = observer.current;
     if (!native || !callId || !current) return;
     if (!enabled) {
-      native.clear(callId);
+      // Clearing the owner closes an open window with the app in it; the call would lose its only view. The
+      // window stays (with the caller's circle) and is released once the app is full screen again.
+      if (!open) native.clear(callId);
       return;
     }
     void current.request(() => native.configure(callId, true, width, height)).catch(() => {
       setFailure({ text: t('Picture-in-picture is unavailable: check permission in settings'), seen: current.state });
     });
-  }, [callId, enabled, width, height]);
+  }, [callId, enabled, open, width, height]);
 
   function clear() {
     nativeCallPip()?.clear(callId ?? '');

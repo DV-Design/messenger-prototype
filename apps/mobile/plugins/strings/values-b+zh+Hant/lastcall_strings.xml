@@ -17,8 +17,7 @@
   <string name="lastcall_call_incoming_desc">LastCall 來電</string>
   <string name="lastcall_call_incoming_text">來電 · %1$s</string>
   <string name="lastcall_call_incoming_label">LastCall · 來電</string>
-  <string name="lastcall_call_video_hint">接聽後開始視訊</string>
-  <string name="lastcall_call_audio_hint">麥克風只會在接聽後開啟</string>
+  <string name="lastcall_call_incoming_video_label">LastCall · 視訊來電</string>
   <string name="lastcall_decline">拒接</string>
   <string name="lastcall_answer">接聽</string>
   <string name="lastcall_connecting">正在連線…</string>

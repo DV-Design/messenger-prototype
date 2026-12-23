@@ -17,8 +17,7 @@
   <string name="lastcall_call_incoming_desc">LastCall 来电</string>
   <string name="lastcall_call_incoming_text">来电 · %1$s</string>
   <string name="lastcall_call_incoming_label">LastCall · 来电</string>
-  <string name="lastcall_call_video_hint">接听后开始视频</string>
-  <string name="lastcall_call_audio_hint">麦克风仅在接听后开启</string>
+  <string name="lastcall_call_incoming_video_label">LastCall · 视频来电</string>
   <string name="lastcall_decline">拒接</string>
   <string name="lastcall_answer">接听</string>
   <string name="lastcall_connecting">正在连接…</string>

@@ -859,5 +859,7 @@
  "{count} files: {percent}%": "{count} קבצים: {percent}%",
  "Receiving {name}: {percent}%": "מקבל את „{name}”: {percent}%",
  "Sending {name}: {percent}%": "שולח את „{name}”: {percent}%",
- "Files": "קבצים"
+ "Files": "קבצים",
+ "{name} cannot hear you: allow LastCall to use the microphone.": "{name}: לא שומעים אותך. אפשרו ל-LastCall להשתמש במיקרופון.",
+ "{name} cannot see you: allow LastCall to use the camera.": "{name}: לא רואים אותך. אפשרו ל-LastCall להשתמש במצלמה."
 }

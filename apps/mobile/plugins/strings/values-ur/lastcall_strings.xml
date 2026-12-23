@@ -17,8 +17,7 @@
   <string name="lastcall_call_incoming_desc">LastCall آنے والی کالز</string>
   <string name="lastcall_call_incoming_text">آنے والی کال · %1$s</string>
   <string name="lastcall_call_incoming_label">LastCall · آنے والی کال</string>
-  <string name="lastcall_call_video_hint">ویڈیو آپ کے جواب دینے کے بعد شروع ہوگی</string>
-  <string name="lastcall_call_audio_hint">مائیکروفون صرف آپ کے جواب دینے کے بعد آن ہوتا ہے</string>
+  <string name="lastcall_call_incoming_video_label">LastCall · آنے والی ویڈیو کال</string>
   <string name="lastcall_decline">مسترد کریں</string>
   <string name="lastcall_answer">جواب دیں</string>
   <string name="lastcall_connecting">جڑ رہا ہے…</string>

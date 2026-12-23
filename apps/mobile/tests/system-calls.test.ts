@@ -47,6 +47,14 @@ test('microphone-service denial ends the live call without acquiring media', asy
   assert.equal(await f.controller.answer(), true); assert.equal(f.counts().accepts, 0); assert.equal(f.counts().ended, 1); assert.equal(f.counts().pins, 0);
 });
 
+test('a phone without microphone access still answers, telling core what it may open', async () => {
+  const f = fixture(); let given: unknown;
+  f.port.startAudio = (async () => ({ audio: false, video: false })) as never;
+  const accept = f.manager.acceptCall; f.manager.acceptCall = (async (media: unknown) => { given = media; await accept(); }) as never;
+  f.incoming(); await tick(); assert.equal(await f.controller.answer(), true);
+  assert.deepEqual(given, { audio: false, video: false }); assert.equal(f.counts().accepts, 1); assert.equal(f.counts().ended, 0);
+});
+
 test('dedicated call headless task stays pending beyond Expo completion and releases by UUID', async () => {
   const tasks = new CallTaskRegistry(); tasks.claim(first); let done = false;
   const running = tasks.run(first); void running.then(() => { done = true; }); await tick(); assert.equal(done, false);

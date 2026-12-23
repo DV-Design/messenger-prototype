@@ -17,8 +17,7 @@
   <string name="lastcall_call_incoming_desc">Połączenia przychodzące LastCall</string>
   <string name="lastcall_call_incoming_text">Połączenie przychodzące · %1$s</string>
   <string name="lastcall_call_incoming_label">LastCall · połączenie przychodzące</string>
-  <string name="lastcall_call_video_hint">Wideo włączy się po odebraniu</string>
-  <string name="lastcall_call_audio_hint">Mikrofon włącza się dopiero po odebraniu</string>
+  <string name="lastcall_call_incoming_video_label">LastCall · przychodzące połączenie wideo</string>
   <string name="lastcall_decline">Odrzuć</string>
   <string name="lastcall_answer">Odbierz</string>
   <string name="lastcall_connecting">Łączenie…</string>

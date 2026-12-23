@@ -17,8 +17,7 @@
   <string name="lastcall_call_incoming_desc">Inkomende LastCall-gesprekken</string>
   <string name="lastcall_call_incoming_text">Inkomend gesprek · %1$s</string>
   <string name="lastcall_call_incoming_label">LastCall · inkomend gesprek</string>
-  <string name="lastcall_call_video_hint">Video start nadat je hebt aangenomen</string>
-  <string name="lastcall_call_audio_hint">De microfoon wordt pas ingeschakeld nadat je hebt aangenomen</string>
+  <string name="lastcall_call_incoming_video_label">LastCall · inkomend videogesprek</string>
   <string name="lastcall_decline">Weigeren</string>
   <string name="lastcall_answer">Aannemen</string>
   <string name="lastcall_connecting">Verbinden…</string>

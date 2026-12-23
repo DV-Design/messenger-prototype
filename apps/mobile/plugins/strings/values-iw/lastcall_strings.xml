@@ -17,8 +17,7 @@
   <string name="lastcall_call_incoming_desc">שיחות נכנסות ב-LastCall</string>
   <string name="lastcall_call_incoming_text">שיחה נכנסת · %1$s</string>
   <string name="lastcall_call_incoming_label">LastCall · שיחה נכנסת</string>
-  <string name="lastcall_call_video_hint">הווידאו מתחיל אחרי המענה</string>
-  <string name="lastcall_call_audio_hint">המיקרופון מופעל רק אחרי המענה</string>
+  <string name="lastcall_call_incoming_video_label">LastCall · שיחת וידאו נכנסת</string>
   <string name="lastcall_decline">דחייה</string>
   <string name="lastcall_answer">מענה</string>
   <string name="lastcall_connecting">מתחבר…</string>

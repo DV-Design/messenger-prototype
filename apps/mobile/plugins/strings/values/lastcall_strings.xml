@@ -17,8 +17,7 @@
   <string name="lastcall_call_incoming_desc">LastCall incoming calls</string>
   <string name="lastcall_call_incoming_text">Incoming call · %1$s</string>
   <string name="lastcall_call_incoming_label">LastCall · incoming call</string>
-  <string name="lastcall_call_video_hint">Video starts after you answer</string>
-  <string name="lastcall_call_audio_hint">Microphone is enabled only after you answer</string>
+  <string name="lastcall_call_incoming_video_label">LastCall · incoming video call</string>
   <string name="lastcall_decline">Decline</string>
   <string name="lastcall_answer">Answer</string>
   <string name="lastcall_connecting">Connecting…</string>

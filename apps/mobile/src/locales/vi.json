@@ -859,5 +859,7 @@
  "{count} files: {percent}%": "{count} tệp: {percent}%",
  "Receiving {name}: {percent}%": "Đang nhận “{name}”: {percent}%",
  "Sending {name}: {percent}%": "Đang gửi “{name}”: {percent}%",
- "Files": "Tệp"
+ "Files": "Tệp",
+ "{name} cannot hear you: allow LastCall to use the microphone.": "{name} không nghe thấy bạn: hãy cho phép LastCall dùng micrô.",
+ "{name} cannot see you: allow LastCall to use the camera.": "{name} không nhìn thấy bạn: hãy cho phép LastCall dùng máy ảnh."
 }

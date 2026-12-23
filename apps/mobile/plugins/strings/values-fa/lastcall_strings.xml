@@ -17,8 +17,7 @@
   <string name="lastcall_call_incoming_desc">تماس‌های ورودی LastCall</string>
   <string name="lastcall_call_incoming_text">تماس ورودی · %1$s</string>
   <string name="lastcall_call_incoming_label">LastCall · تماس ورودی</string>
-  <string name="lastcall_call_video_hint">ویدیو پس از پاسخ شما شروع می‌شود</string>
-  <string name="lastcall_call_audio_hint">میکروفون فقط پس از پاسخ شما روشن می‌شود</string>
+  <string name="lastcall_call_incoming_video_label">LastCall · تماس تصویری ورودی</string>
   <string name="lastcall_decline">رد</string>
   <string name="lastcall_answer">پاسخ</string>
   <string name="lastcall_connecting">در حال اتصال…</string>

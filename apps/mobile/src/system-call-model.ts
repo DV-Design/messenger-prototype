@@ -1,5 +1,6 @@
 import { t } from './i18n';
 import type { MessengerClient, MessengerSnapshot } from '@messenger/core';
+import type { CallMedia } from './call-access-model';
 type Manager = Pick<MessengerClient, 'getSnapshot' | 'acceptCall' | 'endCall' | 'setMuted'>;
 export function nativeCallUuid(id: string): string {
   if (!/^[a-f0-9]{32}$/.test(id)) throw new Error('Invalid live call ID');
@@ -34,15 +35,16 @@ export function callStatusText(enabled: boolean, status?: CallUiStatus): string 
 }
 interface NativeCallPort {
   present(uuid: string, name: string, video: boolean, expiresAt: number): Promise<boolean>;
-  showUi(uuid: string, name: string, video: boolean, expiresAt: number): boolean;
+  showUi(uuid: string, name: string, video: boolean, expiresAt: number, peerId: string): boolean;
   dismiss(uuid: string): void;
   activate(uuid: string): void;
   end(uuid: string): void;
-  startAudio(uuid: string, video: boolean): Promise<void>;
+  /** Resolves with what the phone may open now; the call is answered either way. */
+  startAudio(uuid: string, video: boolean): Promise<CallMedia | void>;
   stopAudio(uuid: string): void;
   retain(manager: Manager, uuid: string): () => void;
 }
-interface LiveCall { id: string; uuid: string; manager: Manager; name: string; video: boolean; expiresAt: number; release: () => void; timer?: ReturnType<typeof setTimeout>; answering: boolean; presented: boolean; audioStarted: boolean; uiShown: boolean; activated: boolean }
+interface LiveCall { id: string; uuid: string; manager: Manager; name: string; peerId: string; video: boolean; expiresAt: number; release: () => void; timer?: ReturnType<typeof setTimeout>; answering: boolean; presented: boolean; audioStarted: boolean; uiShown: boolean; activated: boolean }
 /** Core must authenticate a pending invitation or P2P call before it enters this controller. */
 export class SystemCallController {
   private current?: LiveCall;
@@ -59,7 +61,7 @@ export class SystemCallController {
       const expiresAt = Math.min(call.session.callExpiresAt ?? Date.now() + 30_000, Date.now() + 30_000);
       if (!Number.isSafeInteger(expiresAt) || expiresAt <= Date.now()) { manager.endCall(); return; }
       const name = snapshot.contacts.find(user => user.userId === call.peerId)?.displayName ?? 'LastCall';
-      const live: LiveCall = { id, uuid: nativeCallUuid(id), manager, name, video: !!call.session.callVideo, expiresAt, release: this.port.retain(manager, nativeCallUuid(id)), answering: false, presented: false, audioStarted: false, uiShown: false, activated: false };
+      const live: LiveCall = { id, uuid: nativeCallUuid(id), manager, name, peerId: call.peerId, video: !!call.session.callVideo, expiresAt, release: this.port.retain(manager, nativeCallUuid(id)), answering: false, presented: false, audioStarted: false, uiShown: false, activated: false };
       this.current = live;
       live.timer = setTimeout(() => { if (this.current === live && manager.getSnapshot().activeCall?.session.callState !== 'active') { manager.endCall(); this.clear(); } }, Math.max(0, expiresAt - Date.now()));
       // Own CallStyle UI is independent of ICE or Telecom's async showIncomingCallUi callback.
@@ -88,7 +90,7 @@ export class SystemCallController {
     const live = this.matches(uuid);
     if (!live) { if (nativeUuid.test(uuid)) this.pendingUi = uuid; return false; }
     if (live.uiShown || live.manager.getSnapshot().activeCall?.session.callState !== 'incoming') return true;
-    live.uiShown = this.port.showUi(live.uuid, live.name, live.video, live.expiresAt); return true;
+    live.uiShown = this.port.showUi(live.uuid, live.name, live.video, live.expiresAt, live.peerId); return true;
   }
   /** A foreground call was answered in CallOverlay; show native UI only if the app leaves foreground. */
   remindUi(): void {
@@ -103,10 +105,10 @@ export class SystemCallController {
     if (live.answering) return true;
     live.answering = true;
     try {
-      await this.port.startAudio(live.uuid, !!live.manager.getSnapshot().activeCall?.session.callVideo);
+      const media = await this.port.startAudio(live.uuid, !!live.manager.getSnapshot().activeCall?.session.callVideo);
       if (this.current !== live || Date.now() >= live.expiresAt || live.manager.getSnapshot().activeCall?.session.callId !== live.id || live.manager.getSnapshot().activeCall?.session.callState !== 'incoming') { this.port.stopAudio(live.uuid); return true; }
       live.audioStarted = true;
-      await live.manager.acceptCall();
+      await live.manager.acceptCall(media ?? undefined);
       if (this.current === live && live.manager.getSnapshot().activeCall?.session.callId === live.id && live.manager.getSnapshot().activeCall?.session.callState === 'active') this.activate(live);
     } catch { this.fail(live); }
     return true;

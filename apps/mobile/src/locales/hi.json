@@ -859,5 +859,7 @@
  "{count} files: {percent}%": "{count} फ़ाइलें: {percent}%",
  "Receiving {name}: {percent}%": "“{name}” प्राप्त हो रही है: {percent}%",
  "Sending {name}: {percent}%": "“{name}” भेजी जा रही है: {percent}%",
- "Files": "फ़ाइलें"
+ "Files": "फ़ाइलें",
+ "{name} cannot hear you: allow LastCall to use the microphone.": "{name} आपको सुन नहीं पा रहे: LastCall को माइक्रोफ़ोन इस्तेमाल करने दें।",
+ "{name} cannot see you: allow LastCall to use the camera.": "{name} आपको देख नहीं पा रहे: LastCall को कैमरा इस्तेमाल करने दें।"
 }

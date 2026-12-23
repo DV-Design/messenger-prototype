@@ -17,8 +17,7 @@
   <string name="lastcall_call_incoming_desc">LastCall kiruvchi qo‘ng‘iroqlari</string>
   <string name="lastcall_call_incoming_text">Kiruvchi qo‘ng‘iroq · %1$s</string>
   <string name="lastcall_call_incoming_label">LastCall · kiruvchi qo‘ng‘iroq</string>
-  <string name="lastcall_call_video_hint">Video javob berganingizdan keyin boshlanadi</string>
-  <string name="lastcall_call_audio_hint">Mikrofon faqat javob berganingizdan keyin yoqiladi</string>
+  <string name="lastcall_call_incoming_video_label">LastCall · kiruvchi video qo‘ng‘iroq</string>
   <string name="lastcall_decline">Rad etish</string>
   <string name="lastcall_answer">Javob berish</string>
   <string name="lastcall_connecting">Ulanmoqda…</string>

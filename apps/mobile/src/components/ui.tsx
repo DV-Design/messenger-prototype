@@ -6,6 +6,7 @@ import type { ComponentProps, ReactNode } from 'react';
 import { colors, styles } from '../styles';
 import { intlLocale, isRTL, t } from '../i18n';
 import { formatDate } from '../date-format';
+import { avatarColor } from '../avatar-color';
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 /** Arrows that point "back" or "forward" turn around in right-to-left languages, the way the layout does. */
 const DIRECTIONAL = /^(?:chevron|arrow|caret)-(?:back|forward)|^arrow-(?:undo|redo)|^return-(?:up|down)-(?:back|forward)/;
@@ -62,11 +63,9 @@ export function SettingsPage({ title, children }: { title: string; children: Rea
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 35 }}>{children}</ScrollView>
   </SafeAreaView>;
 }
-const palette = ['#5B9E8D', '#548FBD', '#A385B6', '#C88F69', '#BC7D8B', '#7DA27A'];
 export function Avatar({ name, id = name, size = 54, online = false, group = false }: { name: string; id?: string; size?: number; online?: boolean; group?: boolean }) {
-  const value = Array.from(id).reduce((sum, char) => sum + char.charCodeAt(0), 0);
   const initials = name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toLocaleUpperCase('ru-RU');
-  return <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2, backgroundColor: palette[value % palette.length] }]}>
+  return <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2, backgroundColor: avatarColor(id) }]}>
     {group ? <Icon name="people" color={colors.white} size={size * 0.43} /> : <Text style={[styles.avatarText, { fontSize: size * 0.36 }]}>{initials || '?'}</Text>}
     {online && <View style={styles.avatarOnline} />}</View>;
 }

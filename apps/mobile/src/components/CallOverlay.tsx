@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AppState, BackHandler, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RTCView, type MediaStream as NativeMediaStream } from 'react-native-webrtc';
 import { callSafetyEmoji } from '@messenger/core';
@@ -18,7 +19,9 @@ import { ownsLiveCall } from '../call-pip-model';
 import { VideoControlsController } from '../video-controls-model';
 import { colors, styles } from '../styles';
 import { t } from '../i18n';
-import { Avatar, Icon, IconButton } from './ui';
+import { useCallAccess, useCallServiceMedia } from '../call-access';
+import { CallAccessNotice, CallAvatar, CallButton, RemoteVideo, callBackground } from './CallPieces';
+import { Icon, IconButton } from './ui';
 import { markCallActive, setCallBar, useCallBar } from '../call-bar';
 
 export function CallOverlay() {
@@ -53,18 +56,26 @@ function CallPanel() {
   // The other side may turn its camera off mid-call: its track then stays but no longer carries video.
   const remoteVideo = call?.session.peerVideo !== false && !!remote?.getVideoTracks().some(track => track.readyState !== 'ended');
   const localVideo = !!local?.getVideoTracks().some(track => track.readyState !== 'ended');
+  const microphone = !!local?.getAudioTracks().some(track => track.readyState !== 'ended');
   // Show the local camera as the main stage only while an outgoing call waits
   // for the peer. An incoming/active call without a remote video track must
   // never display the phone's own camera as if it were the peer's video.
   const outgoingPreview = callState === 'outgoing' && !remoteVideo && localVideo;
   const video = remoteVideo || outgoingPreview;
   const activeVideo = callState === 'active' && remoteVideo;
+  // Android's picture-in-picture shows the activity's own views, never a Modal (see the end of this component).
+  // Once a call has had any video it stays there, so turning a camera on or off never rebuilds the video.
+  const [hosted, setHosted] = useState(false);
+  if (!hosted && (call?.session.callVideo || remoteVideo || localVideo)) setHosted(true);
+  const access = useCallAccess({ callId, callState, callVideo: call?.session.callVideo, microphone, camera: localVideo, onError: cause => setError(errorText(cause)) });
+  useCallServiceMedia(callId, callState === 'active', microphone, localVideo);
   const localTrack = local?.getVideoTracks().find(track => track.readyState === 'live');
   const camera = useCallCamera(callId, localTrack as unknown as CallCameraTrack | undefined);
   const pip = useCallPip({
     callId,
-    // Armed while minimized too: Home from the chats still shows the video in the system window.
-    enabled: activeVideo,
+    // Any camera counts, also only your own. Armed while minimized too: Home from the chats still shows the
+    // video in the system window. Not while Android asks for access: its question also covers the app.
+    enabled: callState === 'active' && (remoteVideo || localVideo) && !access.asking && !videoBusy,
     width,
     height,
     // Read the LIVE client snapshot: React state can lag behind a native close.
@@ -140,24 +151,31 @@ function CallPanel() {
     try { if (!(await answerCurrentSystemCall())) await client().acceptCall(); } catch (cause) { if (!(cause instanceof AccessDenied)) setError(errorText(cause)); }
     finally { setBusy(false); }
   }
-  const controlsStrip = <View style={styles.callControls}>
-          {callState === 'incoming' ? <>
-            <Pressable accessibilityRole="button" accessibilityLabel={t('Decline call')} style={styles.callControl} onPress={() => { controls.interact(); client().rejectCall(); }}><View style={[styles.callCircle, { backgroundColor: colors.danger }]}><Icon name="call" color={colors.white} size={28} /></View><Text style={styles.callControlLabel}> {t('Decline')}</Text></Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel={t('Answer call')} disabled={busy} style={[styles.callControl, busy && styles.disabled]} onPress={() => void accept()}><View style={[styles.callCircle, { backgroundColor: colors.accent }]}><Icon name="call" color={colors.white} size={28} /></View><Text style={styles.callControlLabel}>{busy ? t('Connecting…') : t('Answer')}</Text></Pressable>
-          </> : <>
-            <Pressable accessibilityRole="button" accessibilityLabel={call.session.muted ? t('Unmute microphone') : t('Mute microphone')} style={styles.callControl} onPress={() => { controls.interact(); client().setMuted(!call.session.muted); }}><View style={styles.callCircle}><Icon name={call.session.muted ? 'mic-off' : 'mic'} color={colors.white} size={28} /></View><Text style={styles.callControlLabel}>{call.session.muted ? t('Unmute') : t('Microphone')}</Text></Pressable>
-            {callState === 'active' && <Pressable accessibilityRole="switch" accessibilityState={{ checked: localVideo, disabled: videoBusy }} accessibilityLabel={localVideo ? t('Turn off camera') : t('Turn on camera')} disabled={videoBusy} style={[styles.callControl, videoBusy && styles.disabled]} onPress={() => { controls.interact(); void toggleVideo(); }}><View style={[styles.callCircle, localVideo && { backgroundColor: colors.accent }]}><Icon name={localVideo ? 'videocam' : 'videocam-off'} color={colors.white} size={28} /></View><Text style={styles.callControlLabel}>{t('Camera')}</Text></Pressable>}
-            {activeVideo && camera.state.available && <Pressable accessibilityRole="button" accessibilityLabel={t('Switch camera')} disabled={camera.state.busy} style={[styles.callControl, camera.state.busy && styles.disabled]} onPress={() => { controls.interact(); void camera.switchCamera(); }}><View style={styles.callCircle}><Icon name="camera-reverse" color={colors.white} size={28} /></View><Text style={styles.callControlLabel}>{frontCamera ? t('Rear') : t('Front')}</Text></Pressable>}
-            {captions.supported && callState === 'active' && <Pressable accessibilityRole="switch" accessibilityState={{ checked: captions.view.enabled }} accessibilityLabel={captions.view.enabled ? t('Turn off captions') : t('Turn on captions')} style={styles.callControl} onPress={() => { controls.interact(); captions.toggle(); }}><View style={[styles.callCircle, captions.view.enabled && { backgroundColor: colors.accent }]}><Icon name="language" color={colors.white} size={28} /></View><Text style={styles.callControlLabel}>{t('Captions')}</Text></Pressable>}
-            {captions.voiceSupported && callState === 'active' && <Pressable accessibilityRole="switch" accessibilityState={{ checked: captions.view.voice !== 'off' && captions.view.voice !== 'download' }} accessibilityLabel={captions.view.voice !== 'off' && captions.view.voice !== 'download' ? t('Turn off spoken translation') : t('Turn on spoken translation')} style={styles.callControl} onPress={() => { controls.interact(); captions.toggleVoice(); }}><View style={[styles.callCircle, captions.view.voiceActive && { backgroundColor: colors.accent }]}><Icon name="megaphone" color={colors.white} size={26} /></View><Text style={styles.callControlLabel}>{t('Voice')}</Text></Pressable>}
-            {audio.supported && <Pressable accessibilityRole="button" accessibilityLabel={t('Choose audio: {route}', { route: selectedAudio ? audioRouteLabel[selectedAudio.kind] : t('connecting') })} accessibilityState={{ disabled: !audio.active || !audio.routes.length }} disabled={!audio.active || !audio.routes.length} style={[styles.callControl, (!audio.active || !audio.routes.length) && styles.disabled]} onPress={() => { controls.interact(); setAudioMenu(true); }}><View style={styles.callCircle}><Icon name={audioIcon} color={colors.white} size={28} /></View><Text style={styles.callControlLabel}> {t('Audio')}</Text></Pressable>}
-            <Pressable accessibilityRole="button" accessibilityLabel={t('End call')} style={styles.callControl} onPress={finish}><View style={[styles.callCircle, { backgroundColor: colors.danger }]}><Icon name="call" color={colors.white} size={28} /></View><Text style={styles.callControlLabel}> {t('End')}</Text></Pressable>
-          </>}
-        </View>;
+  const incoming = callState === 'incoming';
+  const ringing = incoming || callState === 'outgoing';
+  const muted = call.session.muted || (callState === 'active' && !microphone);
+  const controlsStrip = incoming ? <View style={{ flexDirection: 'row', justifyContent: 'space-around', alignSelf: 'stretch', maxWidth: 460 }}>
+    <CallButton icon="call" hangUp size={74} color={colors.danger} label={t('Decline call')} title={t('Decline')} onPress={() => { controls.interact(); client().rejectCall(); }} />
+    <CallButton icon={call.session.callVideo ? 'videocam' : 'call'} size={74} color="#2EB25C" label={t('Answer call')} title={busy ? t('Connecting…') : t('Answer')} disabled={busy} onPress={() => void accept()} />
+  </View> : <View style={styles.callControls}>
+    <CallButton icon={muted ? 'mic-off' : 'mic'} label={muted ? t('Unmute microphone') : t('Mute microphone')} title={muted ? t('Unmute') : t('Microphone')} onPress={() => { controls.interact(); if (callState === 'active' && !microphone) access.allow(); else client().setMuted(!call.session.muted); }} />
+    {callState === 'active' && <CallButton icon={localVideo ? 'videocam' : 'videocam-off'} checked={localVideo} disabled={videoBusy} label={localVideo ? t('Turn off camera') : t('Turn on camera')} title={t('Camera')} onPress={() => { controls.interact(); void toggleVideo(); }} />}
+    {callState === 'active' && camera.state.available && <CallButton icon="camera-reverse" disabled={camera.state.busy} label={t('Switch camera')} title={frontCamera ? t('Rear') : t('Front')} onPress={() => { controls.interact(); void camera.switchCamera(); }} />}
+    {captions.supported && callState === 'active' && <CallButton icon="language" checked={captions.view.enabled} label={captions.view.enabled ? t('Turn off captions') : t('Turn on captions')} title={t('Captions')} onPress={() => { controls.interact(); captions.toggle(); }} />}
+    {captions.voiceSupported && callState === 'active' && <CallButton icon="megaphone" checked={captions.view.voiceActive} label={captions.view.voice !== 'off' && captions.view.voice !== 'download' ? t('Turn off spoken translation') : t('Turn on spoken translation')} title={t('Voice')} onPress={() => { controls.interact(); captions.toggleVoice(); }} />}
+    {audio.supported && <CallButton icon={audioIcon} label={t('Choose audio: {route}', { route: selectedAudio ? audioRouteLabel[selectedAudio.kind] : t('connecting') })} title={t('Audio')} disabled={!audio.active || !audio.routes.length} onPress={() => { controls.interact(); setAudioMenu(true); }} />}
+    <CallButton icon="call" hangUp color={colors.danger} label={t('End call')} title={t('End')} onPress={finish} />
+  </View>;
   const notice = shownError || (camera.state.busy ? t('Switching camera…') : '');
+  const accessNotice = access.notice && <CallAccessNotice settings={access.blocked} onPress={access.allow}
+    text={access.notice === 'microphone' ? t('{name} cannot hear you: allow LastCall to use the microphone.', { name }) : t('{name} cannot see you: allow LastCall to use the camera.', { name })} />;
+  const notices = <>{!!notice && <Text style={styles.error}>{notice}</Text>}{accessNotice || <PermissionNotice dark />}</>;
+  const waiting = <><CallAvatar name={name} id={call.peerId} size={pipActive ? 56 : 120} ringing={false} />{!pipActive && <Text style={[styles.callSubtitle, { marginTop: 16 }]}>{t('Connecting…')}</Text>}</>;
   const panel = <View style={{ flex: 1 }}>
+      {!collapsed && <StatusBar style="light" />}
       {video ? <Pressable style={styles.callVideoStage} onPress={() => controls.tap()} accessibilityRole="none">
-        <RTCView style={styles.callVideoFill} objectFit="cover" zOrder={0} mirror={!remoteVideo && frontCamera} pointerEvents="none" streamURL={((remoteVideo ? remote : local) as unknown as NativeMediaStream).toURL()} />
+        {remoteVideo ? <RemoteVideo stream={remote!} style={styles.callVideoFill} waiting={waiting} />
+          : <RTCView style={styles.callVideoFill} objectFit="cover" zOrder={0} mirror={frontCamera} pointerEvents="none" streamURL={(local as unknown as NativeMediaStream).toURL()} />}
         {remoteVideo && localVideo && !pipActive && <View pointerEvents="none" style={[styles.callVideoPip, { top: insets.top + (landscape ? 72 : 100), right: insets.right + 16, width: landscape ? 84 : 108, height: landscape ? 116 : 152 }]}>
           <RTCView style={styles.flex} objectFit="cover" zOrder={1} mirror={frontCamera} streamURL={(local as unknown as NativeMediaStream).toURL()} />
         </View>}
@@ -165,22 +183,28 @@ function CallPanel() {
         {!pipActive && (captions.view.enabled || captions.view.asked) && <View style={{ position: 'absolute', left: insets.left + 12, right: insets.right + 12, bottom: insets.bottom + (controlsVisible ? 150 : 24) }}><CallCaptions view={captions.view} onEnable={captions.toggle} onDecline={captions.decline} /></View>}
         {!pipActive && controlsVisible && <>
           <View style={[styles.callVideoHeader, { paddingTop: insets.top + 12, paddingLeft: insets.left + 20, paddingRight: insets.right + 12 }]}>
-            <View style={styles.callVideoHeading}><Text numberOfLines={1} style={styles.callVideoName}>{name}</Text><Text style={styles.callSubtitle}>{status}</Text>{!!safetyCode && <Text style={[styles.callSubtitle, { fontSize: 22 }]}> {t('Verification code: {code}', { code: safetyCode })}</Text>}</View>
+            <View style={styles.callVideoHeading}><Text numberOfLines={1} style={styles.callVideoName}>{name}</Text><Text style={styles.callSubtitle}>{status}</Text>{!!safetyCode && <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.callSubtitle, { fontSize: 18 }]}> {t('Verification code: {code}', { code: safetyCode })}</Text>}</View>
             <IconButton name="chevron-down" label={t('Minimize call')} color={colors.white} onPress={() => { controls.interact(); minimize(); }} />
           </View>
           <View style={[styles.callVideoFooter, { paddingBottom: insets.bottom + 16, paddingLeft: insets.left + 16, paddingRight: insets.right + 16 }]}>
-            {!!notice && <Text style={styles.error}>{notice}</Text>}<PermissionNotice dark />{controlsStrip}
+            {notices}{controlsStrip}
           </View>
         </>}
-      </Pressable> : <SafeAreaView style={styles.callScreen}>
-        <View style={{ position: 'absolute', right: 15, top: insets.top + 10 }}><IconButton name="chevron-down" label={t('Minimize call')} color={colors.white} onPress={minimize} /></View>
-        {!captions.view.enabled && !captions.view.asked && <Avatar name={name} id={call.peerId} size={94} />}<Text style={styles.callName}>{name}</Text><Text style={styles.callSubtitle}>{status}</Text>{!!safetyCode && <Text style={[styles.callSubtitle, { fontSize: 22 }]}> {t('Verification code: {code}', { code: safetyCode })}</Text>}
-        <CallCaptions view={captions.view} onEnable={captions.toggle} onDecline={captions.decline} />
-        {/* Own camera turned on while the other side is on audio: a small self view, never the main stage. */}
-        {callState === 'active' && localVideo && <View pointerEvents="none" style={[styles.callVideoPip, { top: insets.top + 60, right: insets.right + 16, width: 108, height: 152 }]}>
+      </Pressable> : <SafeAreaView style={[styles.callScreen, callBackground]}>
+        {!incoming && !pipActive && <View style={{ position: 'absolute', right: 15, top: insets.top + 10, zIndex: 3 }}><IconButton name="chevron-down" label={t('Minimize call')} color={colors.white} onPress={minimize} /></View>}
+        <View style={{ flex: 1, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+          {(pipActive || (!captions.view.enabled && !captions.view.asked)) && <CallAvatar name={name} id={call.peerId} size={pipActive ? 56 : landscape ? 72 : 132} ringing={ringing} />}
+          {!pipActive && <><Text numberOfLines={2} style={styles.callName}>{name}</Text><Text style={styles.callSubtitle}>{status}</Text>
+            {!incoming && !!safetyCode && <Text style={[styles.callSubtitle, { fontSize: 22 }]}> {t('Verification code: {code}', { code: safetyCode })}</Text>}
+            <CallCaptions view={captions.view} onEnable={captions.toggle} onDecline={captions.decline} /></>}
+        </View>
+        {/* Own camera while the other side is on audio: a small self view, never the main stage. Only the system
+            window, where nothing else would be seen, is filled with it, marked as your own. */}
+        {callState === 'active' && localVideo && <View pointerEvents="none" style={pipActive ? styles.callVideoFill : [styles.callVideoPip, { top: insets.top + 60, right: insets.right + 16, width: 108, height: 152 }]}>
           <RTCView style={styles.flex} objectFit="cover" zOrder={1} mirror={frontCamera} streamURL={(local as unknown as NativeMediaStream).toURL()} />
+          {pipActive && <Text style={{ position: 'absolute', left: 6, bottom: 6, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 9, overflow: 'hidden', backgroundColor: '#00000088', color: colors.white, fontSize: 11 }}>{t('You')}</Text>}
         </View>}
-        {!!notice && <Text style={styles.error}>{notice}</Text>}<PermissionNotice dark />{controlsStrip}
+        {!pipActive && <View style={{ alignSelf: 'stretch', alignItems: 'center', gap: 14, paddingBottom: landscape ? 4 : 28 }}>{!incoming && notices}{incoming && !!notice && <Text style={styles.error}>{notice}</Text>}{controlsStrip}</View>}
       </SafeAreaView>}
       {menuVisible && <View style={StyleSheet.absoluteFill}>
         <Pressable style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel={t('Close audio picker')} onPress={() => setAudioMenu(false)} />
@@ -197,7 +221,7 @@ function CallPanel() {
     </View>;
   // Android video must live in MainActivity's absolute view tree, never inside an RN Modal,
   // or the native PiP window has no video surface. The panel stays mounted while collapsed.
-  if (Platform.OS === 'android' && call.session.callVideo) {
+  if (Platform.OS === 'android' && hosted) {
     return <>
       <View pointerEvents={collapsed ? 'none' : 'auto'} style={[{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 10000, elevation: 10000, backgroundColor: '#000' }, collapsed && { display: 'none' }]}>
         {panel}

@@ -123,7 +123,7 @@ public final class LastCallPip {
   }
   public static void onModeChanged(Activity activity, boolean active) {
     if (!current(activity)) return;
-    if (active) hadPip = true;
+    if (active) { hadPip = true; LastCallPipModule.draw(true); }
     transitioning = false; emit(false);
   }
   public static void onTransition(Activity activity, boolean entering) {
@@ -131,6 +131,7 @@ public final class LastCallPip {
     transitioning = owner != null && enabled && entering; emit(false);
   }
   public static void onStop(Activity activity) {
+    if (current(activity) && hadPip && !resumed) LastCallPipModule.draw(pinned(activity));
     if (!current(activity) || owner == null || !hadPip || closed) return;
     String id = owner; long token = generation;
     // Old Android lacks an explicit close action. A stopped visible PiP is dismissed;

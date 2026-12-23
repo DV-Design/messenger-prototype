@@ -859,5 +859,7 @@
  "{count} files: {percent}%": "{count} 件のファイル：{percent}%",
  "Receiving {name}: {percent}%": "「{name}」を受信中：{percent}%",
  "Sending {name}: {percent}%": "「{name}」を送信中：{percent}%",
- "Files": "ファイル"
+ "Files": "ファイル",
+ "{name} cannot hear you: allow LastCall to use the microphone.": "{name} にあなたの声が聞こえていません。LastCall にマイクの使用を許可してください。",
+ "{name} cannot see you: allow LastCall to use the camera.": "{name} にあなたが見えていません。LastCall にカメラの使用を許可してください。"
 }

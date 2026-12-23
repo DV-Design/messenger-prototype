@@ -17,8 +17,7 @@
   <string name="lastcall_call_incoming_desc">LastCall gelen aramalar</string>
   <string name="lastcall_call_incoming_text">Gelen arama · %1$s</string>
   <string name="lastcall_call_incoming_label">LastCall · gelen arama</string>
-  <string name="lastcall_call_video_hint">Video, siz yanıtladıktan sonra başlar</string>
-  <string name="lastcall_call_audio_hint">Mikrofon yalnızca siz yanıtladıktan sonra açılır</string>
+  <string name="lastcall_call_incoming_video_label">LastCall · gelen görüntülü arama</string>
   <string name="lastcall_decline">Reddet</string>
   <string name="lastcall_answer">Yanıtla</string>
   <string name="lastcall_connecting">Bağlanıyor…</string>

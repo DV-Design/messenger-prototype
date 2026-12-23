@@ -7,6 +7,7 @@ import { registerMessengerObserver, retainMessenger } from './runtime';
 import { WakeTaskRegistry, type WakeNotice } from './wake-model';
 import { CallTaskRegistry, SystemCallController, callStatusText, nativeCallMode, wantsRingback, type CallUiStatus } from './system-call-model';
 import { callInviteNativeReady } from './call-push-model';
+import { avatarColor } from './avatar-color';
 const android = Platform.OS === 'android';
 const apiLevel = Number(Platform.Version);
 const nativeCalls = android && nativeCallMode(apiLevel) === 'self-managed';
@@ -29,7 +30,7 @@ interface LastCallAudio {
   releaseHost(id: string): void;
   holdWakeHost(id: string, durationMs: number): Promise<boolean>;
   releaseWakeHost(id: string): void;
-  showCallUi(uuid: string, name: string, video: boolean, expiresAt: number): Promise<boolean>;
+  showCallUi(uuid: string, name: string, video: boolean, color: string, expiresAt: number): Promise<boolean>;
   dismissCallUi(uuid: string): void;
   startCallSetup(id: string, expiresAt: number): void;
   stopCallSetup(id: string): void;
@@ -62,11 +63,11 @@ function retainCall(manager: MessengerClient, id: string): () => void {
   callTasks.claim(id); const release = retainMessenger(manager); audio?.holdHost(id);
   return () => { void release().finally(() => { callTasks.release(id); audio?.releaseHost(id); }).catch(() => {}); };
 }
-function showNativeCallUi(uuid: string, name: string, video: boolean, expiresAt: number): boolean {
+function showNativeCallUi(uuid: string, name: string, video: boolean, expiresAt: number, peerId: string): boolean {
   // Android decides heads-up vs locked fullscreen; JS AppState can remain active under keyguard.
   if (!nativeUi || !audio?.showCallUi) return false;
   const now = Date.now(); if (expiresAt <= now) return false;
-  void audio.showCallUi(uuid, name, video, expiresAt).catch(() => {});
+  void audio.showCallUi(uuid, name, video, avatarColor(peerId), expiresAt).catch(() => {});
   return true;
 }
 const controller = new SystemCallController({
@@ -81,9 +82,10 @@ const controller = new SystemCallController({
   activate: uuid => { audio?.activateCallAudio?.(uuid); if (nativeCalls) RNCallKeep.setCurrentCallActive(uuid); },
   end: uuid => RNCallKeep.endCall(uuid),
   startAudio: async (uuid, video) => {
-    if (!(await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO))) throw new Error('Microphone must be granted in foreground');
-    if (video && !(await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.CAMERA))) throw new Error('Camera must be granted in foreground');
-    if (!audio) throw new Error('Native call audio service unavailable'); await audio.start(uuid, video);
+    // Missing access never drops a call: it is answered, and the call screen then asks (call-access.ts).
+    const [microphone, camera] = await Promise.all([PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO), video && PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.CAMERA)]);
+    if (!audio) throw new Error('Native call audio service unavailable'); await audio.start(uuid, camera);
+    return { audio: microphone, video: camera };
   },
   stopAudio: uuid => audio?.stop(uuid),
   retain: (manager, uuid) => retainCall(manager as MessengerClient, uuid),

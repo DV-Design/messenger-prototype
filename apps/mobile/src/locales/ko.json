@@ -859,5 +859,7 @@
  "{count} files: {percent}%": "파일 {count}개: {percent}%",
  "Receiving {name}: {percent}%": "“{name}” 받는 중: {percent}%",
  "Sending {name}: {percent}%": "“{name}” 보내는 중: {percent}%",
- "Files": "파일"
+ "Files": "파일",
+ "{name} cannot hear you: allow LastCall to use the microphone.": "{name}님이 내 소리를 들을 수 없습니다. LastCall의 마이크 사용을 허용하세요.",
+ "{name} cannot see you: allow LastCall to use the camera.": "{name}님이 나를 볼 수 없습니다. LastCall의 카메라 사용을 허용하세요."
 }

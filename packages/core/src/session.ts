@@ -293,18 +293,16 @@ export class PeerSession {
     pc.onnegotiationneeded=()=>{if(this.pc===pc)void this.serial(()=>this.negotiate()).catch(()=>{});};
     pc.ondatachannel=event=>{if(this.pc===pc)this.attachChannel(event.channel);};
     pc.ontrack=event=>{if(this.pc!==pc)return;
-      // Some devices expose streamless tracks. Relying only on event.streams[0]
-      // leaves remoteStream undefined there, so the UI falls back to the local
-      // camera. Build/reuse a remote stream from the track itself.
+      const has=(stream?:MediaStream)=>!!stream?.getTracks().some(track=>track.id===event.track.id);
       let stream=this.remoteMedia??event.streams?.[0];
-      if(stream){
-        if(!stream.getTracks().some(track=>track.id===event.track.id)){
-          try{stream.addTrack(event.track);}catch{/* Receiver track may already be owned elsewhere. */}
-        }
-      }else{
+      if(!has(stream)){
+        // A camera turned on during the call arrives without a stream (reused transceiver) or in another one.
+        // Never add it to the current stream: react-native-webrtc ignores that for a stream that came from
+        // the peer, and a video view looks for its track once per stream, so the screen stayed black. A new
+        // stream carries what is still live plus this track, in place of an older one of the same kind.
         const create=this.options.createMediaStream??(typeof MediaStream!=='undefined'?(tracks:MediaStreamTrack[])=>new MediaStream(tracks):undefined);
         if(!create)return;
-        stream=create([event.track]);
+        stream=create([...(this.remoteMedia?.getTracks().filter(track=>track.kind!==event.track.kind&&track.readyState!=='ended')??[]),event.track]);
       }
       this.remoteMedia=stream;this.change({remoteStream:stream});
     };
@@ -485,7 +483,10 @@ export class PeerSession {
         if(track.kind==='video')await this.applyEncoderTarget(pc,sender,track,callId,this.videoPolicy.current());
       }
       if(this.pc!==pc||this.callId!==callId)throw new Error('Call cancelled');
-      this.change({localStream:stream,muted:false});
+      // A camera turned on before the microphone was allowed stays in the local stream.
+      const live=this.state.localStream?.getTracks().filter(track=>track.readyState!=='ended')??[];
+      const create=this.options.createMediaStream??(typeof MediaStream!=='undefined'?(tracks:MediaStreamTrack[])=>new MediaStream(tracks):undefined);
+      this.change({localStream:live.length&&create?create([...stream.getTracks(),...live]):stream,muted:false});
     });}catch(error){stream.getTracks().forEach(track=>track.stop());throw error;}
   }
   async startCall(video=false,invitation?:CallInvitation):Promise<void>{
@@ -494,12 +495,31 @@ export class PeerSession {
     const callId=invitation?.callId??this.id();this.callId=callId;this.callVideo=video;this.change({callState:'outgoing',callExpiresAt:invitation?.expiresAt,callRinging:false});
     try{await this.acquireMedia(video);if(this.callId!==callId)throw new Error('Call cancelled');if(invitation&&Date.now()>=invitation.expiresAt)throw new Error('Call invitation expired');const issuedAt=invitation?.issuedAt??Date.now(),expiresAt=invitation?.expiresAt??issuedAt+30000;this.signal({kind:'call-invite',callId,video,issuedAt,expiresAt});this.armCallTimeout(expiresAt);}catch(error){if(this.callId===callId)this.stopCall();throw error;}
   }
-  async acceptCall():Promise<void>{
+  /**
+   * `media` says what the phone may open now. Without the microphone the call is still answered (the other side
+   * is heard, nothing is sent) and openCallMedia adds it once access is given: a missing permission or a busy
+   * camera never drops a call.
+   */
+  async acceptCall(media:{audio:boolean;video:boolean}={audio:true,video:true}):Promise<void>{
     if(this.mediaPending)throw new Error('Media permission request is already pending');
     if(this.state.callState!=='incoming'||!this.callId)throw new Error('No incoming call');
     if(this.state.callExpiresAt!==undefined&&Date.now()>=this.state.callExpiresAt){this.endCall();throw new Error('Call invitation expired');}
     const callId=this.callId;
-    try{await this.acquireMedia(this.callVideo);if(this.callId!==callId)throw new Error('Call cancelled');if(this.state.callExpiresAt!==undefined&&Date.now()>=this.state.callExpiresAt)throw new Error('Call invitation expired');this.signal({kind:'call-accept',callId});clearTimeout(this.callTimer);this.change({callState:'active'});await this.serial(()=>this.negotiate());}catch(error){if(this.callId===callId)this.endCall();throw error;}
+    try{if(media.audio)await this.acquireAnswerMedia(callId,media.video&&this.callVideo);if(this.callId!==callId)throw new Error('Call cancelled');if(this.state.callExpiresAt!==undefined&&Date.now()>=this.state.callExpiresAt)throw new Error('Call invitation expired');this.signal({kind:'call-accept',callId});clearTimeout(this.callTimer);this.change({callState:'active'});await this.serial(()=>this.negotiate());}catch(error){if(this.callId===callId)this.endCall();throw error;}
+  }
+  private async acquireAnswerMedia(callId:string,video:boolean){
+    try{await this.acquireMedia(video);}
+    catch(error){
+      if(this.callId!==callId)throw error;
+      if(video)await this.acquireAnswerMedia(callId,false);
+    }
+  }
+  /** Opens the microphone (and the camera when asked) in a call that was answered without them. */
+  async openCallMedia(video=false):Promise<void>{
+    if(this.state.callState!=='active'||!this.callId)throw new Error('No active call');
+    if(this.state.localStream?.getAudioTracks().some(track=>track.readyState!=='ended')){if(video)await this.setVideo(true);return;}
+    const camera=this.state.localStream?.getVideoTracks().some(track=>track.readyState!=='ended');
+    await this.acquireMedia(video&&!camera);await this.serial(()=>this.negotiate());
   }
   rejectCall():void{if(this.state.callState==='incoming')this.endCall();}
   endCall():void{

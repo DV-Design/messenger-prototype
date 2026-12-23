@@ -17,8 +17,7 @@
   <string name="lastcall_call_incoming_desc">مكالمات LastCall الواردة</string>
   <string name="lastcall_call_incoming_text">مكالمة واردة · %1$s</string>
   <string name="lastcall_call_incoming_label">LastCall · مكالمة واردة</string>
-  <string name="lastcall_call_video_hint">يبدأ الفيديو بعد أن ترد</string>
-  <string name="lastcall_call_audio_hint">لا يُفعَّل الميكروفون إلا بعد أن ترد</string>
+  <string name="lastcall_call_incoming_video_label">LastCall · مكالمة فيديو واردة</string>
   <string name="lastcall_decline">رفض</string>
   <string name="lastcall_answer">رد</string>
   <string name="lastcall_connecting">جارٍ الاتصال…</string>

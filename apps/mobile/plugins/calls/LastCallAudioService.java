@@ -3,9 +3,11 @@ package dev.messenger.prototype.calls;
 import android.app.*;
 import dev.messenger.prototype.R;
 import android.content.*;
+import android.content.pm.PackageManager;
 import android.content.pm.ServiceInfo;
 import android.os.*;
 import com.facebook.react.bridge.Promise;
+import java.lang.ref.WeakReference;
 
 /** Only started after an explicit answer, never by push or while merely ringing. */
 public final class LastCallAudioService extends Service {
@@ -15,6 +17,7 @@ public final class LastCallAudioService extends Service {
   private static boolean runningActive;
   private static Runnable runningDeadline;
   private static final Handler handler = new Handler(Looper.getMainLooper());
+  private static WeakReference<LastCallAudioService> running = new WeakReference<>(null);
   private String boundId;
   static synchronized void begin(Context context, String id, boolean video, Promise promise) {
     if (pending != null) { promise.reject("CALL_BUSY", "Audio service is starting"); return; }
@@ -50,6 +53,35 @@ public final class LastCallAudioService extends Service {
     LastCallCallUiService.handOff(id);
     LastCallCallUiService.stop(context, id);
   }
+  private static boolean allowed(Context context, String permission) { return context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED; }
+  /** Only what is allowed: Android refuses the whole service for a microphone or camera type without access. */
+  private static int types(Context context, boolean video) {
+    return ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL
+      | (allowed(context, "android.permission.RECORD_AUDIO") ? ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE : 0)
+      | (video && allowed(context, "android.permission.CAMERA") ? ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA : 0);
+  }
+  private Notification notification(boolean video) {
+    NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+    if (Build.VERSION.SDK_INT >= 26) manager.createNotificationChannel(new NotificationChannel("lastcall-active-call", getString(R.string.lastcall_call_active_channel), NotificationManager.IMPORTANCE_LOW));
+    Intent launch = getPackageManager().getLaunchIntentForPackage(getPackageName());
+    PendingIntent open = PendingIntent.getActivity(this, 86, launch, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    Notification.Builder builder = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, "lastcall-active-call") : new Notification.Builder(this);
+    builder.setSmallIcon(getApplicationInfo().icon).setContentTitle(getString(R.string.lastcall_call_active_title)).setOngoing(true).setCategory(Notification.CATEGORY_CALL).setContentIntent(open);
+    // Never claim a microphone that is not allowed.
+    if (allowed(this, "android.permission.RECORD_AUDIO")) builder.setContentText(video ? getString(R.string.lastcall_call_active_video_text) : getString(R.string.lastcall_call_active_audio_text));
+    return builder.build();
+  }
+  /** The microphone was allowed or the camera switched during the call. */
+  static void update(Context context, String id, boolean video) {
+    handler.post(() -> {
+      LastCallAudioService service = running.get();
+      synchronized (LastCallAudioService.class) { if (service == null || id == null || runningId == null || !runningId.replace("-", "").equals(id.replace("-", ""))) return; }
+      try {
+        if (Build.VERSION.SDK_INT >= 29) service.startForeground(851, service.notification(video), types(context, video));
+        else service.startForeground(851, service.notification(video));
+      } catch (RuntimeException refused) { LastCallCallTrace.add(context, "media-type-refused"); }
+    });
+  }
   @Override public int onStartCommand(Intent intent, int flags, int startId) {
     String id = intent == null ? null : intent.getStringExtra("callId");
     boolean video = intent != null && intent.getBooleanExtra("video", false);
@@ -61,14 +93,9 @@ public final class LastCallAudioService extends Service {
     }
     try {
       if (deadline != 0 && deadline <= System.currentTimeMillis()) throw new IllegalStateException("Call expired");
-      NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-      if (Build.VERSION.SDK_INT >= 26) manager.createNotificationChannel(new NotificationChannel("lastcall-active-call", getString(R.string.lastcall_call_active_channel), NotificationManager.IMPORTANCE_LOW));
-      Intent launch = getPackageManager().getLaunchIntentForPackage(getPackageName());
-      PendingIntent open = PendingIntent.getActivity(this, 86, launch, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-      Notification.Builder builder = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, "lastcall-active-call") : new Notification.Builder(this);
-      Notification notification = builder.setSmallIcon(getApplicationInfo().icon).setContentTitle(getString(R.string.lastcall_call_active_title)).setContentText(video ? getString(R.string.lastcall_call_active_video_text) : getString(R.string.lastcall_call_active_audio_text)).setOngoing(true).setCategory(Notification.CATEGORY_CALL).setContentIntent(open).build();
-      if (Build.VERSION.SDK_INT >= 29) startForeground(851, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL | ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE | (video ? ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA : 0));
-      else startForeground(851, notification);
+      if (Build.VERSION.SDK_INT >= 29) startForeground(851, notification(video), types(this, video));
+      else startForeground(851, notification(video));
+      running = new WeakReference<>(this);
       synchronized (LastCallAudioService.class) {
         runningId = id; boundId = id; runningActive = deadline == 0;
         if (runningDeadline != null) handler.removeCallbacks(runningDeadline);
@@ -89,6 +116,7 @@ public final class LastCallAudioService extends Service {
     return START_NOT_STICKY;
   }
   @Override public void onDestroy() {
+    if (running.get() == this) running.clear();
     if (boundId != null) { LastCallRingback.stop(boundId); LastCallAudioRoutes.end(boundId); LastCallLockScreen.end(boundId); }
     synchronized (LastCallAudioService.class) {
       if (boundId != null && boundId.equals(runningId)) { runningId = null; runningActive = false; if (runningDeadline != null) handler.removeCallbacks(runningDeadline); runningDeadline = null; }
