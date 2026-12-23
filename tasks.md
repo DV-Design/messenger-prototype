@@ -28,7 +28,9 @@
   camera off and on; window with only your own, only the other side's and no camera; decline; hang-up
 - [X] `artifacts/LastCall-1.0.55-store.aab` 62574822 bytes, sha256 `92373b562593340301574d9442978d41c394b442029340aaf06d12a8b30f1023`;
   emulator: starts, onboarding, no JS errors (calls were tried on a test build of the same code)
-- [ ] Publish 1.0.55 (needs the owner's yes)
+- [X] 2026-12-23, owner's "Да, во все треки": bundle 70 uploaded (closed), open and production (100 %) from the
+  library; internal published; closed, open and production sent to Google review. No device lost (9 125 phones,
+  4 819 tablets)
 - [ ] On phones: the same on the owner's phone and an older Android (below 12 the window opens another way)
   → Artifacts: [session.ts](packages/core/src/session.ts), [call-media.test.ts](packages/core/src/call-media.test.ts), [CallOverlay.tsx](apps/mobile/src/components/CallOverlay.tsx), [CallPieces.tsx](apps/mobile/src/components/CallPieces.tsx), [call-access.ts](apps/mobile/src/call-access.ts), [LastCallCallActivity.java](apps/mobile/plugins/calls/LastCallCallActivity.java), [LastCallAudioService.java](apps/mobile/plugins/calls/LastCallAudioService.java)
 
