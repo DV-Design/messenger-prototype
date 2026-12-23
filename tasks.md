@@ -1,3 +1,28 @@
+# 1.0.56 / code71 — calls: dropped connections, speaker for video, no keyboard (2026-12-23)
+
+- [X] Owner: two dropped calls with Roman today. Found on the Italian relay: it refused every peer. `denied-peer-ip=::-ffff:…`
+  was meant for IPv6, but coturn reads a range that starts at `::` as "from any address", IPv4 included (389 refusals at
+  19:26 and 19:32 UTC; 886 on 2026-12-21). Reproduced on a throwaway coturn 4.5.2 and on 4.18.0: 403 for all; with `::1-…` data passes and
+  private addresses stay refused. The Mac relay has the same line and also handed out an old public address. So calls
+  had only the direct route, and nothing to fall back to when it failed
+- [X] Second cause in the app: it gave up after ten seconds without a network. A call is now kept for thirty, in three
+  rounds, each with a fresh signaling socket, an ICE restart and, late in a call, new relay credentials (the old ones
+  live ten minutes). The server keeps a dropped peer's place for 45 s instead of 10. Without a call still ten seconds.
+  The call screen says "Reconnecting…" and keeps its buttons while the picture stands still
+- [X] Mac relay follows the home address: the launcher takes it from DNS, `watchdog.sh` restarts the relay when it changes
+- [X] Owner: speaker by default in a video call, also when a camera is turned on later. A headset or a choice by hand wins
+- [X] Owner: the keyboard came up in video calls. The call is drawn over the chat in the same window, and Android gives the
+  message field its keyboard back when that window regains focus (seen in the log after the permission question)
+- [X] Tests: core 331, server 171 (one known-tight test timed out once under load, passed four times after), mobile 309;
+  typecheck clean; lint: only the old warnings. Android 16 emulator, the other side real core in Chrome: network off for
+  16, 18 and 25 s, the call went on each time; keyboard open before an outgoing video call, an answered voice call,
+  a camera turned on during it, and back from picture-in-picture: it stayed closed
+- [ ] The emulator has no earpiece, so the switch from earpiece to speaker was checked only by unit tests: try on a phone
+- [ ] Servers (owner's yes needed): the relay line in Italy and on the Mac, the 45 s in the server, restart of the watchdog;
+  then a forced-relay call to prove it
+- [ ] Store bundle and release (owner's yes needed)
+  → Artifacts: [session.ts](packages/core/src/session.ts), [network.test.ts](packages/core/src/network.test.ts), [call-audio-model.ts](apps/mobile/src/call-audio-model.ts), [CallOverlay.tsx](apps/mobile/src/components/CallOverlay.tsx), [public-turnserver.conf](infra/coturn/public-turnserver.conf), [start_native_turn.py](infra/native-turn/start_native_turn.py), [watchdog.sh](infra/failover/watchdog.sh)
+
 # 1.0.55 / code70 — calls: picture-in-picture, late camera, permissions, phone-like incoming screen (2026-12-23)
 
 - [X] Owner: when the other side turned its camera on during a call the screen was sometimes black. Cause: a camera that

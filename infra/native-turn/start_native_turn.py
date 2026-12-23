@@ -62,6 +62,20 @@ def read_environment(path):
     return result
 
 
+def current_public_address(configured):
+    """The address clients reach: p2p.lienad.ru, kept up to date by the DDNS job. The provider changes it, and a
+    relay that hands out the old one carries nothing. The configured address is only the fallback."""
+    try:
+        answer = subprocess.run(['/usr/bin/dig', '+short', '+time=3', '+tries=2', '@1.1.1.1', 'p2p.lienad.ru', 'A'],
+                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=10, check=False)
+        found = answer.stdout.decode('ascii', 'ignore').split()
+        if len(found) == 1 and ipaddress.IPv4Address(found[0]).is_global:
+            return found[0]
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+    return configured
+
+
 def openssl(*args, input_bytes=None):
     result = subprocess.run([OPENSSL, *args], input=input_bytes, stdout=subprocess.PIPE,
                             stderr=subprocess.PIPE, timeout=10, check=False)
@@ -82,7 +96,8 @@ def main():
     secret = values.get('TURN_SHARED_SECRET', '')
     if not re.fullmatch(r'[A-Za-z0-9]{32,128}', secret):
         fail('TURN_SHARED_SECRET must be random alphanumeric text, length 32-128')
-    public = ipaddress.IPv4Address(values.get('TURN_EXTERNAL_IP', ''))
+    values['TURN_EXTERNAL_IP'] = current_public_address(values.get('TURN_EXTERNAL_IP', ''))
+    public = ipaddress.IPv4Address(values['TURN_EXTERNAL_IP'])
     listener = ipaddress.IPv4Address(values.get('TURN_LISTEN_IP', ''))
     if not public.is_global or public.is_multicast or public.is_reserved or str(public) != values['TURN_EXTERNAL_IP']:
         fail('TURN_EXTERNAL_IP must be one canonical public IPv4')

@@ -55,10 +55,23 @@ failback() {
   notify "Италия снова в работе 10 минут. Данные с Mac перенесены, сервер снова в Италии."
 }
 
+# The home address changes now and then. The Mac relay then hands out a dead one until it is started again.
+relay_address() {
+  local conf="$HOME/.config/lastcall/native-runtime/turnserver.conf" now
+  [ -f "$conf" ] || return 0
+  now=$(dig +short +time=3 +tries=1 @1.1.1.1 p2p.lienad.ru A 2>/dev/null | grep -E '^[0-9]+(\.[0-9]+){3}$' | head -1)
+  [ -n "$now" ] || return 0
+  grep -q "^external-ip=$now/" "$conf" && return 0
+  log "public address changed; restarting the Mac relay"
+  launchctl kickstart -k "gui/$(id -u)/dev.lastcall.turn" || log "the Mac relay did not restart"
+}
+
 mkdir -p "$STATE"; [ -f "$STATE/upstream.conf" ] || route lastcall-tunnel
-down=0; back=0
+down=0; back=0; tick=0
 log "watchdog started in mode $(mode)"
 while true; do
+  [ $((tick % 20)) -eq 0 ] && relay_address
+  tick=$((tick + 1))
   case "$(mode)" in
     standby)
       if italy_api; then down=0

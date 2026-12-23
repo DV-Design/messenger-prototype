@@ -65,6 +65,14 @@ const REACTIONS_ATTRIBUTE='a=x-lastcall-reactions:1';
 const BULK_ATTRIBUTE='a=x-lastcall-bulk:1';
 const sessionMarker=(line:string)=>line===DATA_READY_ATTRIBUTE||line===CONTENT_E2E_ATTRIBUTE||line===MESSAGE_CHANGE_ATTRIBUTE||line===CALL_CAPTIONS_ATTRIBUTE||line===REACTIONS_ATTRIBUTE||line===BULK_ATTRIBUTE;
 const DATA_READY_TIMEOUT=5000;
+// A lost connection is retried in rounds. Without a call one round is enough: a fresh connection is cheaper.
+// A call is kept for three, so a lift, a tunnel or a change of network does not drop it.
+const RECOVERY_ROUND_MS=10000;
+const CALL_RECOVERY_ROUNDS=3;
+const RESUME_JOIN_TIMEOUT_MS=6000;
+// TURN credentials live ten minutes; a longer call needs new ones before it can look for another route.
+const ICE_REFRESH_AFTER_MS=5*60000;
+const ICE_REFRESH_WAIT_MS=3000;
 const DATA_READY_RETRY=250;
 function readySdp(sdp:string,content:boolean,captions:boolean,bulk=false):string{
   const lines=sdp.split(/\r?\n/).filter(line=>!sessionMarker(line));
@@ -157,6 +165,8 @@ export class PeerSession {
   private activeIceServers:RTCIceServer[]=[];
   private hadConnected=false;
   private recoveryTimer?:ReturnType<typeof setTimeout>;
+  private recoveryRounds=0;
+  private iceFetchedAt=0;
   private resumeTimer?:ReturnType<typeof setTimeout>;
   private restartPending=false;
   private signalBacklog:SignalBody[]=[];
@@ -212,14 +222,14 @@ export class PeerSession {
       this.hasTurn=hasTurn;
       if(this.options.relayOnly&&!hasTurn)throw new Error('Relay-only mode requires a configured TURN server');
       if(generation!==this.generation)throw new Error('Connection cancelled');
-      this.activeIceServers=iceServers;await this.openSignaling(false);
+      this.activeIceServers=iceServers;this.iceFetchedAt=Date.now();await this.openSignaling(false);
     }catch(error){if(generation===this.generation){this.disconnect();this.change({status:'error',error:error instanceof Error?error.message:'Connection failed'});}throw error;}
   }
   private openSignaling(preserve:boolean):Promise<void>{
     const url=endpointUrl(this.options.serverUrl,'signal');url.protocol=url.protocol==='https:'?'wss:':'ws:';
     const socket=new WebSocket(url.toString());this.socket=socket;this.socketJoined=false;
     return new Promise<void>((resolve,reject)=>{
-      let joined=false;let settled=false;const timeout=setTimeout(()=>fail(new Error('Signaling join timed out')),preserve?2000:10000);
+      let joined=false;let settled=false;const timeout=setTimeout(()=>fail(new Error('Signaling join timed out')),preserve?RESUME_JOIN_TIMEOUT_MS:10000);
       const fail=(error:Error)=>{if(settled)return;settled=true;clearTimeout(timeout);this.openReject=undefined;reject(error);};this.openReject=fail;
       socket.onopen=()=>{if(this.socket===socket)this.wsSend({type:'join',roomId:this.roomId,peerId:this.peerId,resumeToken:this.resumeToken});};
       socket.onmessage=event=>{
@@ -260,17 +270,41 @@ export class PeerSession {
   /** Keep the existing call sources during a bounded Wi-Fi/cellular handover. */
   networkChanged():void{
     if(!this.pc||!this.hadConnected)return;
-    const socket=this.socket;this.socket=undefined;this.socketJoined=false;if(socket){socket.onopen=null;socket.onmessage=null;socket.onclose=null;socket.onerror=null;try{socket.close();}catch{}}
+    this.dropSignaling();
     this.beginRecovery();clearTimeout(this.resumeTimer);this.resumeTimer=undefined;this.scheduleResume(0);
+  }
+  private dropSignaling(){
+    const socket=this.socket;this.socket=undefined;this.socketJoined=false;
+    if(socket){socket.onopen=null;socket.onmessage=null;socket.onclose=null;socket.onerror=null;try{socket.close();}catch{}}
   }
   private beginRecovery(){
     if(!this.pc)return;
-    if(!this.recoveryTimer){this.recoveryTimer=setTimeout(()=>{this.recoveryTimer=undefined;
-      if(this.pc&&this.channelReady()&&['connected','completed'].includes(this.pc.iceConnectionState)){this.change({status:'connected',recovering:false,error:this.socket?.readyState===1?undefined:'Signaling is temporarily unavailable'});return;}
-      this.failTransport('Network recovery timed out after 10 seconds');
-    },10000);}
+    if(!this.recoveryTimer){this.recoveryRounds=0;this.armRecoveryRound();}
     clearTimeout(this.transportTimer);this.transportTimer=undefined;this.restartPending=true;this.change({status:'connecting',recovering:true,error:undefined});
     if(this.socketJoined&&this.socket?.readyState===1){void this.serial(()=>this.negotiate()).catch(()=>{});}else this.scheduleResume();
+  }
+  private armRecoveryRound(){
+    this.recoveryTimer=setTimeout(()=>{this.recoveryTimer=undefined;
+      if(this.pc&&this.channelReady()&&['connected','completed'].includes(this.pc.iceConnectionState)){this.change({status:'connected',recovering:false,error:this.socket?.readyState===1?undefined:'Signaling is temporarily unavailable'});return;}
+      this.recoveryRounds++;
+      const rounds=this.state.callState==='active'?CALL_RECOVERY_ROUNDS:1;
+      if(!this.pc||this.recoveryRounds>=rounds){this.failTransport(`Network recovery timed out after ${this.recoveryRounds*RECOVERY_ROUND_MS/1000} seconds`);return;}
+      // The signaling socket may look open on a network that is gone, and the restart offer is lost with it.
+      this.armRecoveryRound();this.restartPending=true;this.dropSignaling();clearTimeout(this.resumeTimer);this.resumeTimer=undefined;this.scheduleResume(0);
+    },RECOVERY_ROUND_MS);
+  }
+  /** New TURN credentials for an ICE restart late in a call. Best effort: the restart goes on without them. */
+  private async refreshIceServers(pc:RTCPeerConnection){
+    const fetch=this.options.getIceServers;
+    if(!fetch||this.options.iceServers||typeof pc.setConfiguration!=='function'||Date.now()-this.iceFetchedAt<ICE_REFRESH_AFTER_MS)return;
+    let timer:ReturnType<typeof setTimeout>|undefined;
+    try{
+      const servers=iceServersSchema.parse(await Promise.race([fetch(),new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(new Error('ICE refresh timed out')),ICE_REFRESH_WAIT_MS);})]));
+      if(this.pc!==pc)return;
+      // react-native-webrtc cleans up the list only in the constructor; its native side expects arrays.
+      pc.setConfiguration({iceServers:servers.map(server=>({...server,urls:Array.isArray(server.urls)?server.urls:[server.urls]})),iceTransportPolicy:this.options.relayOnly?'relay':'all'});
+      this.activeIceServers=servers;this.iceFetchedAt=Date.now();
+    }catch{/* The old servers still give the direct route. */}finally{clearTimeout(timer);}
   }
   private scheduleResume(delay=250){
     if(this.resumeTimer||!this.pc||!this.hadConnected||this.socket)return;
@@ -404,7 +438,7 @@ export class PeerSession {
   private async offer(){
     const pc=this.pc;if(!pc||!this.remoteId||this.role!=='initiator'||this.state.callState==='outgoing'||this.state.callState==='incoming')return;
     if(pc.signalingState!=='stable'){this.offerAgain=true;return;}
-    this.offerAgain=false;const restart=this.restartPending;const offer=await pc.createOffer(restart?{iceRestart:true}:undefined);if(this.pc!==pc)return;
+    this.offerAgain=false;const restart=this.restartPending;if(restart){await this.refreshIceServers(pc);if(this.pc!==pc||pc.signalingState!=='stable')return;}const offer=await pc.createOffer(restart?{iceRestart:true}:undefined);if(this.pc!==pc)return;
     await pc.setLocalDescription(offer);if(this.pc!==pc)return;
     this.signal({kind:'description',description:{type:'offer',sdp:pc.localDescription?.sdp??offer.sdp??''}});this.restartPending=false;this.armTransportDeadline('SDP answer');
   }
@@ -426,6 +460,7 @@ export class PeerSession {
         // No plaintext fallback: a peer without the marker must update first.
         if(this.contentConfigured&&!contentCapability){this.failTransport('peer does not support end-to-end content encryption; update both apps');return;}
       }
+      if(body.description.type==='offer'&&this.state.recovering){await this.refreshIceServers(pc);if(this.pc!==pc)return;}
       await pc.setRemoteDescription({...body.description,sdp:lines.filter(line=>!sessionMarker(line)).join('\r\n')});if(this.pc!==pc)return;
       for(const candidate of this.pendingCandidates.splice(0))await pc.addIceCandidate(candidate);
       if(body.description.type==='offer'){const answer=await pc.createAnswer();if(this.pc!==pc)return;await pc.setLocalDescription(answer);if(this.pc!==pc)return;this.signal({kind:'description',description:{type:'answer',sdp:pc.localDescription?.sdp??answer.sdp??''}});}

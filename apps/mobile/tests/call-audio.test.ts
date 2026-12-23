@@ -145,3 +145,44 @@ test('timeout during a read failure remains visible until the requested route is
   controller.observe(snapshot()); assert.ok(controller.state.error);
   controller.observe(snapshot(a, '3')); assert.equal(controller.state.error, undefined);
 });
+
+function speakerCase(routes = snapshot().routes.slice(0, 2)) {
+  const asked: string[] = [];
+  let now = 0;
+  const current = { ...snapshot(), routes };
+  const controller = new CallAudioController({ get: async () => current, select: async (_id, routeId) => { asked.push(routeId); return current; } }, () => {}, () => now);
+  controller.setCall(a);
+  return { asked, controller, current, later: (ms: number) => { now += ms; } };
+}
+
+test('a video call goes to the speaker by itself, once the call audio is ready', () => {
+  const { asked, controller, current } = speakerCase();
+  controller.preferSpeaker(true); assert.deepEqual(asked, []);
+  controller.observe(current); assert.deepEqual(asked, ['2']);
+  controller.observe({ ...current, routes: snapshot(a, '2').routes.slice(0, 2) });
+  assert.equal(controller.state.routes.find(route => route.selected)?.kind, 'speaker');
+  // Android moved it back to the earpiece while connecting.
+  controller.observe(current); assert.deepEqual(asked, ['2', '2']);
+});
+
+test('an audio call stays on the earpiece until a camera is turned on', () => {
+  const { asked, controller, current } = speakerCase();
+  controller.preferSpeaker(false); controller.observe(current); assert.deepEqual(asked, []);
+  controller.preferSpeaker(true); assert.deepEqual(asked, ['2']);
+});
+
+test("a headset and the user's own choice win over the automatic speaker", async () => {
+  const headset = speakerCase(snapshot().routes);
+  headset.controller.preferSpeaker(true); headset.controller.observe(headset.current); assert.deepEqual(headset.asked, []);
+  const { asked, controller, current } = speakerCase();
+  controller.preferSpeaker(true); controller.observe({ ...current, routes: snapshot(a, '2').routes.slice(0, 2) });
+  await controller.select('1'); controller.observe(current); controller.observe(current);
+  assert.deepEqual(asked, ['1']); assert.equal(controller.state.routes.find(route => route.selected)?.kind, 'earpiece');
+});
+
+test('a phone that refuses the speaker is asked a few times and shows no error', () => {
+  const { asked, controller, current, later } = speakerCase();
+  controller.preferSpeaker(true);
+  for (let i = 0; i < 20; i++) { controller.observe(current); later(9000); }
+  assert.equal(asked.length, 5); assert.equal(controller.state.error, undefined);
+});

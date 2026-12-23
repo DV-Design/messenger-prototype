@@ -28,7 +28,9 @@ TURN_RUN_GID=20
 ```
 
 Keep the existing random shared secret and `TURN_TLS_DIR`; do not copy either
-into Git or plist. Recheck public IPv4/DNS when the ISP address changes. The
+into Git or plist. `TURN_EXTERNAL_IP` is only a fallback: the launcher takes the
+current address of `p2p.lienad.ru`, and `infra/failover/watchdog.sh` restarts the
+relay when that changes (checked every five minutes). The
 launcher requires canonical IPv4, a local non-loopback listen address, the
 current unprivileged UID/GID, private files owned by that user, trusted TLS for
 `p2p.lienad.ru`, matching unencrypted key and at least one day until expiry.

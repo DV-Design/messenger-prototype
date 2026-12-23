@@ -16,14 +16,33 @@ async function harness(){
  return {session,internal,pc,sockets,channels,stops:()=>stops};
 }
 describe('bounded network handover with existing call media',()=>{
- it('keeps call tracks through a ten-second grace and requests an ICE restart offer',async()=>{
+ it('keeps call tracks through a short loss and requests an ICE restart offer',async()=>{
   const h=await harness();h.pc.connectionState='disconnected';h.pc.iceConnectionState='disconnected';h.pc.onconnectionstatechange();await vi.advanceTimersByTimeAsync(9000);
   expect(h.session.getSnapshot().recovering).toBe(true);expect(h.session.getSnapshot().callState).toBe('active');expect(h.stops()).toBe(0);expect(h.pc.createOffer).toHaveBeenCalledWith({iceRestart:true});
   h.pc.connectionState='connected';h.pc.iceConnectionState='connected';h.pc.onconnectionstatechange();await vi.advanceTimersByTimeAsync(2000);expect(h.session.getSnapshot().recovering).toBe(false);expect(h.session.getSnapshot().status).toBe('connected');expect(h.stops()).toBe(0);
  });
- it('does not extend the grace on repeated failure events and releases media at ten seconds',async()=>{
-  const h=await harness();h.pc.iceConnectionState='disconnected';h.pc.connectionState='disconnected';h.pc.oniceconnectionstatechange();await vi.advanceTimersByTimeAsync(6000);h.pc.onconnectionstatechange();await vi.advanceTimersByTimeAsync(3999);expect(h.stops()).toBe(0);
-  await vi.advanceTimersByTimeAsync(1);expect(h.stops()).toBe(1);expect(h.session.getSnapshot().callState).toBe('idle');expect(h.session.getSnapshot().error).toMatch(/10 seconds/);
+ it('keeps a call for thirty seconds, retries every ten over a fresh socket, and only then releases media',async()=>{
+  const h=await harness();h.pc.iceConnectionState='disconnected';h.pc.connectionState='disconnected';h.pc.oniceconnectionstatechange();await vi.advanceTimersByTimeAsync(6000);h.pc.onconnectionstatechange();await vi.advanceTimersByTimeAsync(3999);expect(h.sockets).toHaveLength(1);
+  await vi.advanceTimersByTimeAsync(10);expect(h.sockets).toHaveLength(2);expect(h.internal.pc).toBe(h.pc);expect(h.session.getSnapshot()).toMatchObject({callState:'active',recovering:true});
+  await vi.advanceTimersByTimeAsync(10000);expect(h.sockets).toHaveLength(3);
+  await vi.advanceTimersByTimeAsync(9980);expect(h.stops()).toBe(0);
+  await vi.advanceTimersByTimeAsync(20);expect(h.stops()).toBe(1);expect(h.session.getSnapshot().callState).toBe('idle');expect(h.session.getSnapshot().error).toMatch(/30 seconds/);
+ });
+ it('a call whose network returns after twenty seconds goes on with the same media',async()=>{
+  const h=await harness();h.pc.connectionState='failed';h.pc.iceConnectionState='failed';h.pc.onconnectionstatechange();await vi.advanceTimersByTimeAsync(20000);
+  h.pc.connectionState='connected';h.pc.iceConnectionState='connected';h.pc.onconnectionstatechange();await vi.advanceTimersByTimeAsync(30000);
+  expect(h.stops()).toBe(0);expect(h.internal.pc).toBe(h.pc);expect(h.session.getSnapshot()).toMatchObject({status:'connected',callState:'active',recovering:false});
+ });
+ it('gives up after ten seconds when no call is running',async()=>{
+  const h=await harness();h.internal.state.callState='idle';h.pc.iceConnectionState='disconnected';h.pc.oniceconnectionstatechange();await vi.advanceTimersByTimeAsync(10000);expect(h.session.getSnapshot().status).toBe('error');expect(h.session.getSnapshot().error).toMatch(/10 seconds/);
+ });
+ it('asks for new relay credentials before restarting a call that outlived the old ones, and restarts without them too',async()=>{
+  const h=await harness();const fresh=[{urls:'turn:relay.example:3478',username:'new',credential:'secret'}];const get=vi.fn(async()=>fresh);h.pc.setConfiguration=vi.fn();h.internal.options.iceServers=undefined;h.internal.options.getIceServers=get;
+  h.pc.iceConnectionState='disconnected';h.pc.oniceconnectionstatechange();await vi.advanceTimersByTimeAsync(5);expect(get).not.toHaveBeenCalled();expect(h.pc.createOffer).toHaveBeenCalledTimes(1);
+  h.pc.iceConnectionState='connected';h.pc.oniceconnectionstatechange();h.pc.signalingState='stable';await vi.advanceTimersByTimeAsync(11*60000);
+  h.pc.iceConnectionState='disconnected';h.pc.oniceconnectionstatechange();await vi.advanceTimersByTimeAsync(5);expect(h.pc.setConfiguration).toHaveBeenCalledWith({iceServers:[{...fresh[0],urls:[fresh[0]!.urls]}],iceTransportPolicy:'all'});expect(h.pc.createOffer).toHaveBeenCalledTimes(2);
+  h.pc.iceConnectionState='connected';h.pc.oniceconnectionstatechange();h.pc.signalingState='stable';await vi.advanceTimersByTimeAsync(11*60000);get.mockImplementation(()=>new Promise(()=>{}));
+  h.pc.iceConnectionState='disconnected';h.pc.oniceconnectionstatechange();await vi.advanceTimersByTimeAsync(3100);expect(h.pc.createOffer).toHaveBeenCalledTimes(3);
  });
  it('reopens signaling with the same peer identity and secret without replacing the peer connection',async()=>{
   const h=await harness();const first=h.sockets[0].sent.find((x:any)=>x.type==='join');h.session.networkChanged();await vi.advanceTimersByTimeAsync(5);

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AppState, BackHandler, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { AppState, BackHandler, Keyboard, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RTCView, type MediaStream as NativeMediaStream } from 'react-native-webrtc';
@@ -44,7 +44,6 @@ function CallPanel() {
   const [videoBusy, setVideoBusy] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
   const [controls] = useState(() => new VideoControlsController(setControlsVisible));
-  const audio = useCallAudioRoutes(call?.session.callId);
   const captions = useCallCaptions(call?.session.callState === 'active' ? call.session.callId : undefined, !!call?.session.callCaptions, !!call?.session.muted, call?.session.localStream, call?.session.remoteStream);
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
@@ -56,6 +55,8 @@ function CallPanel() {
   // The other side may turn its camera off mid-call: its track then stays but no longer carries video.
   const remoteVideo = call?.session.peerVideo !== false && !!remote?.getVideoTracks().some(track => track.readyState !== 'ended');
   const localVideo = !!local?.getVideoTracks().some(track => track.readyState !== 'ended');
+  // Any video, from the start or turned on later, moves the sound to the speaker. Not while an incoming call still rings.
+  const audio = useCallAudioRoutes(callId, callState !== 'incoming' && (!!call?.session.callVideo || remoteVideo || localVideo));
   const microphone = !!local?.getAudioTracks().some(track => track.readyState !== 'ended');
   // Show the local camera as the main stage only while an outgoing call waits
   // for the peer. An incoming/active call without a remote video track must
@@ -63,6 +64,7 @@ function CallPanel() {
   const outgoingPreview = callState === 'outgoing' && !remoteVideo && localVideo;
   const video = remoteVideo || outgoingPreview;
   const activeVideo = callState === 'active' && remoteVideo;
+  const recovering = callState === 'active' && !!call?.session.recovering;
   // Android's picture-in-picture shows the activity's own views, never a Modal (see the end of this component).
   // Once a call has had any video it stays there, so turning a camera on or off never rebuilds the video.
   const [hosted, setHosted] = useState(false);
@@ -87,13 +89,22 @@ function CallPanel() {
       }
     },
   });
+  // The chat under a call with video is in the same window, and Android gives its message field the keyboard back
+  // whenever that window regains focus: after a permission question, from the PiP window, when the camera is added.
+  useEffect(() => {
+    if (collapsed) return;
+    Keyboard.dismiss();
+    const shown = Keyboard.addListener('keyboardDidShow', () => Keyboard.dismiss());
+    return () => shown.remove();
+  }, [collapsed, hosted]);
   const pipActive = pip.snapshot.active || pip.snapshot.transitioning;
   const shownError = error || pip.error || camera.state.error;
 
   const menuVisible = audioMenu && !pipActive;
   useEffect(() => {
-    controls.configure(activeVideo, pipActive, menuVisible);
-  }, [activeVideo, pipActive, menuVisible, controls]);
+    // While the connection is being restored the picture stands still: keep the status and the buttons on screen.
+    controls.configure(activeVideo && !recovering, pipActive, menuVisible);
+  }, [activeVideo, recovering, pipActive, menuVisible, controls]);
   useEffect(() => () => controls.dispose(), [controls]);
 
   // Back and the chevron stay inside the app, as in Telegram. Only Home opens the system PiP window.
@@ -121,7 +132,7 @@ function CallPanel() {
   }, [collapsed]);
 
   const barName = snapshot.contacts.find(item => item.userId === call?.peerId)?.displayName ?? snapshot.conversations.find(item => item.id === call?.conversationId)?.title ?? t('Contact');
-  const barStatus = shownError || (callState === 'incoming' ? t('Incoming call') : callState === 'outgoing' ? (call?.session.callRinging ? t('Ringing…') : t('Calling…')) : t('In call'));
+  const barStatus = shownError || (callState === 'incoming' ? t('Incoming call') : callState === 'outgoing' ? (call?.session.callRinging ? t('Ringing…') : t('Calling…')) : recovering ? t('Reconnecting…') : t('In call'));
   useEffect(() => { setCallBar({ name: barName, status: barStatus.toLowerCase() }); }, [barName, barStatus]);
   useEffect(() => { if (callState === 'active') markCallActive(); }, [callState]);
 
@@ -129,7 +140,7 @@ function CallPanel() {
   const contact = snapshot.contacts.find(item => item.userId === call.peerId);
   const conversation = snapshot.conversations.find(item => item.id === call.conversationId);
   const name = contact?.displayName ?? conversation?.title ?? t('Contact');
-  const status = callState === 'incoming' ? (call.session.callVideo ? t('Incoming video call') : t('Incoming call')) : callState === 'outgoing' ? (call.session.callRinging ? t('Ringing…') : t('Calling…')) : t('In call');
+  const status = callState === 'incoming' ? (call.session.callVideo ? t('Incoming video call') : t('Incoming call')) : callState === 'outgoing' ? (call.session.callRinging ? t('Ringing…') : t('Calling…')) : recovering ? t('Reconnecting…') : t('In call');
   const safetyCode = identity && contact && callId ? callSafetyEmoji(identity.publicKey, contact.publicKey, callId) : '';
   const landscape = width > height;
   const selectedAudio = audio.routes.find(route => route.selected);

@@ -3,6 +3,11 @@
 User request (2026-10-28): diagnose failure without Wi-Fi and retain a session
 through a network transition for ten seconds. This extends the 0.5 outbox work.
 
+Changed 2026-12-23: a running call is kept for thirty seconds, in three rounds of ten.
+Each round opens a fresh signaling socket and restarts ICE, with new TURN credentials
+if the old ones may have expired. Without a call the budget is still ten seconds. The
+server keeps a dropped peer's place for 45 seconds.
+
 Observed before changes: public ICE advertises STUN only, with no reachable TURN;
 mobile runtime observes AppState but no network-interface changes. PeerSession
 immediately destroys PC, transfer state and media tracks on signaling close or

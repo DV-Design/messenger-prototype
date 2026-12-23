@@ -11,6 +11,8 @@ import { DEFAULT_RESTRICTED_COUNTRIES, registrationPolicy, type RegistrationOpti
 import { TelegramBot } from './telegram-bot.js';
 import { createRuStoreClient, type RuStore } from './ru-store-client.js';
 
+/** How long a dropped peer may come back to its room as itself. Longer than the 30 s a phone keeps a call alive. */
+export const RESUME_TTL_MS = 45_000;
 export interface ServerOptions extends ServiceOptions, RegistrationOptions {
   requireIceAuth?: boolean;
   host?: string;
@@ -179,7 +181,7 @@ export function createSignalingServer(options: ServerOptions = {}) {
     // Identity check prevents an old close/error callback removing a newly joined occupant.
     if (room?.get(peerId) !== peer) return;
     const key=resumeKey(roomId,peerId);
-    if(resumable&&!closing&&resumeToken&&role){expireResumes();if(resumes.size<config.maxConnections||resumes.has(key))resumes.set(key,{token:resumeToken,role,expiresAt:Date.now()+10000});}
+    if(resumable&&!closing&&resumeToken&&role){expireResumes();if(resumes.size<config.maxConnections||resumes.has(key))resumes.set(key,{token:resumeToken,role,expiresAt:Date.now()+RESUME_TTL_MS});}
     else resumes.delete(key);
     room.delete(peerId);
     if (room.size === 0) rooms.delete(roomId);

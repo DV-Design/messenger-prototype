@@ -11,7 +11,7 @@ const native = NativeModules.LastCallAudio as NativeCallAudio | undefined;
 const supported = Platform.OS === 'android' && !!native?.getCallAudioRoutes && !!native?.setCallAudioRoute;
 const empty: CallAudioState = { callId: '', active: false, routes: [] };
 
-export function useCallAudioRoutes(callId?: string) {
+export function useCallAudioRoutes(callId?: string, speaker = false) {
   const [state, setState] = useState<CallAudioState>(empty);
   const controller = useMemo(() => new CallAudioController({
     get: id => native!.getCallAudioRoutes(id),
@@ -32,5 +32,6 @@ export function useCallAudioRoutes(callId?: string) {
     const refresh = setInterval(() => void controller.refresh(), 750);
     return () => { clearInterval(refresh); event.remove(); telecom.remove(); appState.remove(); controller.setCall(); };
   }, [callId, controller]);
+  useEffect(() => { if (supported) controller.preferSpeaker(speaker); }, [callId, speaker, controller]);
   return { ...state, supported, select: (routeId: string) => controller.select(routeId) };
 }

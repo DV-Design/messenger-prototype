@@ -1,6 +1,6 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {WebSocket} from 'ws';
-import {createSignalingServer} from '../src/server.js';
+import {createSignalingServer,RESUME_TTL_MS} from '../src/server.js';
 const roomId='aa'.repeat(32),a='aa'.repeat(16),b='bb'.repeat(16),token='cc'.repeat(32);
 const servers:ReturnType<typeof createSignalingServer>[]=[];const clients:WebSocket[]=[];
 afterEach(async()=>{vi.restoreAllMocks();for(const c of clients.splice(0))c.terminate();await Promise.all(servers.splice(0).map(s=>s.close()));});
@@ -17,7 +17,7 @@ describe('bounded authenticated signaling resume',()=>{
   expect(events.filter(x=>x.type==='peer-left')).toEqual([]);expect(events.filter(x=>x.type==='peer-joined')).toEqual([{type:'peer-joined',peerId:a}]);
   const reply=next(other);replacement.send(JSON.stringify({type:'signal',payload:{version:1,nonce:'ee'.repeat(24),ciphertext:'ff'.repeat(32)}}));expect(await reply).toMatchObject({type:'signal',from:a});
  });
- it('restores both original roles from ten-second tombstones even when reconnect order reverses',async()=>{
+ it('restores both original roles from tombstones even when reconnect order reverses',async()=>{
   const url=await start(),first=await connect(url),second=await connect(url);await join(first,a,token);await join(second,b,'dd'.repeat(32));const firstClosed=untilClosed(first),secondClosed=untilClosed(second);first.terminate();second.terminate();await Promise.all([firstClosed,secondClosed]);
   const resumedB=await connect(url);expect(await join(resumedB,b,'dd'.repeat(32))).toMatchObject({type:'joined',role:'responder',resumed:true,peerPresent:false});
   const resumedA=await connect(url);expect(await join(resumedA,a,token)).toMatchObject({type:'joined',role:'initiator',resumed:true,peerPresent:true});
@@ -25,7 +25,7 @@ describe('bounded authenticated signaling resume',()=>{
  it('rejects wrong tokens for tombstones and forgets an expired resume instead of claiming success',async()=>{
   const url=await start(),first=await connect(url);await join(first,a,token);const end=untilClosed(first);first.terminate();await end;
   const bad=await connect(url);expect(await join(bad,a,'dd'.repeat(32))).toMatchObject({type:'error',code:'invalid-resume'});
-  const now=Date.now();vi.spyOn(Date,'now').mockReturnValue(now+10001);const expired=await connect(url);const reply=await join(expired,a,token);expect(reply).toMatchObject({type:'joined'});expect(reply.resumed).toBeUndefined();
+  const now=Date.now();vi.spyOn(Date,'now').mockReturnValue(now+RESUME_TTL_MS+1);const expired=await connect(url);const reply=await join(expired,a,token);expect(reply).toMatchObject({type:'joined'});expect(reply.resumed).toBeUndefined();
  });
  it('distinguishes explicit leave, abrupt resumable loss and legacy loss for opt-in peers',async()=>{
   const url=await start(),first=await connect(url),other=await connect(url);await join(first,a,token);await join(other,b,'dd'.repeat(32));

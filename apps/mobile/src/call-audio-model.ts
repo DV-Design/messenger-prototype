@@ -21,6 +21,9 @@ export function parseCallAudio(value: unknown): CallAudioSnapshot | undefined {
   return { callId: input.callId, active: input.active, routes: input.active ? routes : [] };
 }
 
+// Android may put the call back on the earpiece while it connects, so the speaker is asked for again, but not forever.
+const AUTO_SPEAKER_TRIES = 5;
+
 /** Call-scoped requests; acknowledgements never imply that Android actually switched the route. */
 export class CallAudioController {
   state: CallAudioState = { callId: '', active: false, routes: [] };
@@ -31,13 +34,28 @@ export class CallAudioController {
   private selection = 0;
   private requestedId?: string;
   private routeError?: string;
+  private wantSpeaker = false;
+  private chosen = false;
+  private automatic = false;
+  private autoTries = 0;
   constructor(private port: CallAudioPort, private publish: (state: CallAudioState) => void, private now = Date.now) {}
   setCall(callId = '') {
     this.generation++; this.observation++; this.query++; this.selection++;
     this.requestedId = undefined; this.routeError = undefined;
+    this.wantSpeaker = this.chosen = this.automatic = false; this.autoTries = 0;
     this.update({ callId, active: false, routes: [] });
   }
   private update(state: CallAudioState) { this.state = state; this.publish(state); }
+  /** A video call is held in front of the face, not at the ear. A headset or the user's own choice always wins. */
+  preferSpeaker(on: boolean) { this.wantSpeaker = on; this.applySpeaker(); }
+  private applySpeaker() {
+    if (!this.wantSpeaker || this.chosen || this.autoTries >= AUTO_SPEAKER_TRIES || !this.state.active || this.state.pendingId) return;
+    const { routes } = this.state;
+    const speaker = routes.find(route => route.kind === 'speaker');
+    if (!speaker || speaker.selected || routes.some(route => route.kind === 'bluetooth' || route.kind === 'wired')) return;
+    this.autoTries++;
+    void this.request(speaker.id, true);
+  }
   observe(value: unknown) {
     const incoming = parseCallAudio(value);
     if (!incoming || incoming.callId !== this.state.callId) return;
@@ -51,9 +69,10 @@ export class CallAudioController {
     }
     if (pendingId) {
       const pending = incoming.routes.find(route => route.id === pendingId);
-      if (!pending || this.now() >= this.deadline) { pendingId = undefined; this.routeError = pending ? t('Could not switch audio. Try again.') : t('Audio device disconnected.'); }
+      if (!pending || this.now() >= this.deadline) { pendingId = undefined; this.routeError = this.automatic ? undefined : pending ? t('Could not switch audio. Try again.') : t('Audio device disconnected.'); }
     }
     this.update({ ...incoming, pendingId, error: this.routeError });
+    this.applySpeaker();
   }
   async refresh() {
     const { callId } = this.state;
@@ -65,18 +84,22 @@ export class CallAudioController {
     } catch {
       if (generation === this.generation && observation === this.observation && selection === this.selection && query === this.query) {
         const timedOut = !!this.state.pendingId && this.now() >= this.deadline;
-        if (timedOut) this.routeError = t('Could not switch audio. Try again.');
+        if (timedOut && !this.automatic) this.routeError = t('Could not switch audio. Try again.');
         this.update({ ...this.state, pendingId: timedOut ? undefined : this.state.pendingId, error: this.routeError ?? t('Could not load audio devices.') });
       }
     }
   }
   async select(routeId: string) {
+    if (this.state.active && this.state.routes.some(item => item.id === routeId)) this.chosen = true;
+    await this.request(routeId, false);
+  }
+  private async request(routeId: string, automatic: boolean) {
     const route = this.state.routes.find(item => item.id === routeId);
     if (!this.state.active || !route || route.selected || this.state.pendingId) return;
     const { callId } = this.state;
     const generation = this.generation, observation = this.observation;
     const selection = ++this.selection;
-    this.requestedId = routeId; this.routeError = undefined;
+    this.requestedId = routeId; this.routeError = undefined; this.automatic = automatic;
     this.deadline = this.now() + 8000;
     this.update({ ...this.state, pendingId: routeId, error: undefined });
     try {
@@ -84,7 +107,7 @@ export class CallAudioController {
       if (generation === this.generation && selection === this.selection && observation === this.observation) this.observe(value);
     } catch {
       if (generation === this.generation && selection === this.selection && this.requestedId === routeId) {
-        this.routeError = t('Could not switch audio. Try again.');
+        this.routeError = automatic ? undefined : t('Could not switch audio. Try again.');
         this.update({ ...this.state, pendingId: undefined, error: this.routeError });
       }
     }
